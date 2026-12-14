@@ -3,308 +3,256 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoiceGrade 80–100 • Preview & Edit Nilai</title>
+  <title>Input Nilai Suara (80–100)</title>
   <style>
-    :root {
-      --bg-base: #0b1120;
-      --bg-card: rgba(15, 23, 42, 0.9);
-      --bg-surface: rgba(30, 41, 59, 0.7);
-      --border-subtle: rgba(148, 163, 184, 0.16);
-      --border-accent: rgba(16, 185, 129, 0.45);
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --emerald: #10b981;
-      --emerald-glow: rgba(16, 185, 129, 0.25);
-      --amber: #f59e0b;
-      --amber-soft: rgba(245, 158, 11, 0.14);
-      --rose: #f43f5e;
-      --rose-soft: rgba(244, 63, 94, 0.15);
-      --sky: #38bdf8;
-    }
-
     * {
       box-sizing: border-box;
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: #0b1120;
+      color: #f8fafc;
     }
 
     body {
-      margin: 0;
       min-height: 100vh;
-      padding: 20px 16px;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.16), transparent 42%),
-        radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.12), transparent 45%),
-        linear-gradient(180deg, #070b14 0%, var(--bg-base) 100%);
-      color: var(--text-main);
+      padding: 16px 12px;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
+      background:
+        radial-gradient(circle at 15% 5%, rgba(16, 185, 129, 0.14), transparent 45%),
+        #0b1120;
     }
 
     .app {
       width: 100%;
-      max-width: 520px;
-      background: var(--bg-card);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border-subtle);
-      border-radius: 22px;
-      padding: 22px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      max-width: 480px;
+      min-width: 0;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     }
 
-    .badge {
-      display: inline-flex;
+    .top-bar {
+      display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      background: var(--amber-soft);
-      color: #fcd34d;
-      border: 1px solid rgba(245, 158, 11, 0.3);
-      margin-bottom: 8px;
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--emerald);
-      box-shadow: 0 0 8px var(--emerald);
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
     h1 {
       margin: 0;
-      font-size: 21px;
+      font-size: 18px;
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.01em;
     }
 
-    .subtitle {
-      margin: 5px 0 16px;
-      font-size: 13px;
-      color: var(--text-muted);
-      line-height: 1.45;
+    .range-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      white-space: nowrap;
     }
 
     .btn-mic {
       width: 100%;
-      padding: 15px 18px;
-      border: 1px solid var(--border-accent);
-      border-radius: 14px;
-      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-      color: #04130d;
-      font-size: 16px;
+      padding: 14px 16px;
+      border: none;
+      border-radius: 12px;
+      background: #10b981;
+      color: #05130d;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      box-shadow: 0 10px 26px var(--emerald-glow);
-      transition: transform 0.14s ease, filter 0.2s ease;
-    }
-
-    .btn-mic:hover:not(:disabled) {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
+      gap: 8px;
     }
 
     .btn-mic.listening {
-      background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
-      border-color: rgba(251, 113, 133, 0.5);
+      background: #f43f5e;
       color: #ffffff;
-      animation: pulseMic 1.5s infinite;
     }
 
     .btn-mic:disabled {
       opacity: 0.55;
       cursor: not-allowed;
-      box-shadow: none;
     }
 
-    @keyframes pulseMic {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
-      50% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
-    }
-
-    .toolbar {
-      margin-top: 12px;
+    .opt-row {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #1e293b;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
+      gap: 8px;
       font-size: 13px;
       color: #cbd5e1;
     }
 
-    .toggle-label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      user-select: none;
+    .opt-row input {
+      accent-color: #10b981;
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
     }
 
-    .toggle-label input {
-      accent-color: var(--emerald);
-      width: 16px;
-      height: 16px;
-      cursor: pointer;
+    .box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      min-width: 0;
     }
 
-    .panel {
-      margin-top: 14px;
-      padding: 14px;
-      border-radius: 14px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-    }
-
-    .panel-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .panel-title {
+    .box-label {
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      color: #94a3b8;
+      margin-bottom: 6px;
     }
 
     .transcript {
-      min-height: 36px;
-      font-size: 14.5px;
-      line-height: 1.5;
+      font-size: 14px;
+      line-height: 1.45;
       color: #f1f5f9;
       word-break: break-word;
+      max-height: 88px;
+      overflow-y: auto;
     }
 
-    .preview-box {
-      margin-top: 14px;
-      padding: 15px;
-      border-radius: 16px;
-      background: rgba(15, 23, 42, 0.95);
+    .preview {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #131c31;
       border: 1px solid rgba(56, 189, 248, 0.35);
       display: none;
+      min-width: 0;
     }
 
-    .preview-box.active {
+    .preview.active {
       display: block;
     }
 
-    .preview-header {
+    .preview-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
 
-    .preview-badge {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--sky);
+    .preview-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #7dd3fc;
     }
 
-    .kelas-select {
+    select.kelas-sel {
       padding: 6px 10px;
-      border-radius: 9px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      background: #1e293b;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #0f172a;
       color: #f8fafc;
       font-size: 13px;
       font-weight: 700;
-      cursor: pointer;
     }
 
     .chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 12px;
+      gap: 6px;
+      max-height: 112px;
+      overflow-y: auto;
+      padding-right: 2px;
+      margin-bottom: 10px;
     }
 
     .chip {
-      padding: 5px 11px;
-      border-radius: 9px;
-      font-size: 13.5px;
-      font-weight: 800;
-      background: rgba(30, 41, 59, 0.95);
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #0f172a;
       color: #fde68a;
-      border: 1px solid rgba(245, 158, 11, 0.4);
+      border: 1px solid rgba(245, 158, 11, 0.35);
     }
 
-    .edit-row {
+    .edit-bar {
       display: flex;
+      align-items: stretch;
       gap: 8px;
-      margin-bottom: 12px;
+      width: 100%;
+      min-width: 0;
+      margin-bottom: 10px;
     }
 
-    .edit-input {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 10px;
+    .edit-bar input {
+      flex: 1 1 auto;
+      min-width: 0;
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
       border: 1px solid rgba(148, 163, 184, 0.25);
       background: #0b1120;
       color: #f8fafc;
-      font-size: 14px;
+      font-size: 13px;
       outline: none;
     }
 
-    .edit-input:focus {
-      border-color: var(--sky);
+    .edit-bar input:focus {
+      border-color: #38bdf8;
     }
 
-    .btn-small {
-      padding: 10px 14px;
-      border-radius: 10px;
+    .btn-apply {
+      flex: 0 0 auto;
+      padding: 9px 12px;
+      border-radius: 9px;
       border: 1px solid rgba(56, 189, 248, 0.4);
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      font-size: 13px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .btn-small:hover {
-      background: rgba(56, 189, 248, 0.24);
-    }
-
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 10px;
+    .actions {
+      display: flex;
+      gap: 8px;
+      width: 100%;
     }
 
     .btn-send {
-      padding: 13px 16px;
+      flex: 1;
+      min-width: 0;
+      padding: 11px 14px;
       border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
-      color: #06131f;
-      font-size: 14.5px;
+      border-radius: 10px;
+      background: #0ea5e9;
+      color: #ffffff;
+      font-size: 14px;
       font-weight: 800;
       cursor: pointer;
-    }
-
-    .btn-send:hover:not(:disabled) {
-      filter: brightness(1.06);
     }
 
     .btn-send:disabled {
@@ -312,91 +260,68 @@
       cursor: not-allowed;
     }
 
-    .btn-clear {
-      padding: 13px 14px;
-      border-radius: 12px;
+    .btn-cancel {
+      flex: 0 0 auto;
+      padding: 11px 12px;
+      border-radius: 10px;
       border: 1px solid rgba(148, 163, 184, 0.25);
       background: transparent;
       color: #cbd5e1;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .btn-clear:hover {
-      background: rgba(148, 163, 184, 0.1);
-    }
-
     .status {
       margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      font-size: 13.5px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
       line-height: 1.45;
-      background: rgba(51, 65, 85, 0.45);
-      border: 1px solid var(--border-subtle);
+      background: #1e293b;
       color: #e2e8f0;
+      word-break: break-word;
     }
 
     .status.ok {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.15);
       color: #a7f3d0;
+      border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
     .status.err {
-      background: var(--rose-soft);
-      border-color: rgba(244, 63, 94, 0.4);
+      background: rgba(244, 63, 94, 0.15);
       color: #fecdd3;
-    }
-
-    .footer-hint {
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-subtle);
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.55;
-    }
-
-    .footer-hint code {
-      color: #fcd34d;
-      background: rgba(15, 23, 42, 0.8);
-      padding: 1px 5px;
-      border-radius: 5px;
+      border: 1px solid rgba(244, 63, 94, 0.35);
     }
   </style>
 </head>
 <body>
-  <main class="app">
-    <div class="badge"><span class="dot"></span> Preview &amp; Edit • Nilai 80–100</div>
-    <h1>Input Nilai Suara</h1>
-    <p class="subtitle">Periksa dan edit nilai di preview sebelum dikirim ke Google Sheets.</p>
+  <div class="app">
+    <div class="top-bar">
+      <h1>Input Nilai Suara</h1>
+      <span class="range-pill">Nilai 80–100</span>
+    </div>
 
     <button id="btnMic" class="btn-mic" type="button">
-      <span id="micIcon" aria-hidden="true">🎙️</span>
+      <span id="micIcon">🎙️</span>
       <span id="btnText">Mulai Bicara</span>
     </button>
 
-    <div class="toolbar">
-      <label class="toggle-label" for="chkSuaraBalik">
-        <input id="chkSuaraBalik" type="checkbox" checked />
-        <span>Suara konfirmasi hasil</span>
-      </label>
-      <span style="color: var(--text-muted); font-size: 12px;">ID • 80–100</span>
+    <label class="opt-row" for="chkSuaraBalik">
+      <input id="chkSuaraBalik" type="checkbox" checked />
+      <span>Bacakan ulang nilai hasil deteksi</span>
+    </label>
+
+    <div class="box">
+      <div class="box-label">Transkrip Suara</div>
+      <div id="transcript" class="transcript">Belum ada suara terdeteksi...</div>
     </div>
 
-    <section class="panel">
-      <div class="panel-top">
-        <span class="panel-title">Transkrip Suara</span>
-      </div>
-      <div id="transcript" class="transcript">Belum ada suara terdeteksi...</div>
-    </section>
-
-    <section id="previewBox" class="preview-box">
-      <div class="preview-header">
-        <span class="preview-badge">Preview Nilai (Dapat Diedit)</span>
-        <select id="selKelas" class="kelas-select" aria-label="Pilih Kelas">
+    <div id="previewBox" class="preview">
+      <div class="preview-head">
+        <span class="preview-title">Preview &amp; Edit Nilai</span>
+        <select id="selKelas" class="kelas-sel" aria-label="Pilih Kelas">
           <option value="1">KELAS 1</option>
           <option value="2">KELAS 2</option>
           <option value="3">KELAS 3</option>
@@ -412,30 +337,25 @@
 
       <div id="chips" class="chips"></div>
 
-      <div class="edit-row">
+      <div class="edit-bar">
         <input
           id="editNilaiInput"
-          class="edit-input"
           type="text"
-          placeholder="Edit nilai (pisahkan koma/spasi), misal: 100, 98, 95"
+          placeholder="Edit nilai (koma/spasi), misal: 100, 98, 95"
         />
-        <button id="btnTerapkanEdit" class="btn-small" type="button">Terapkan Edit</button>
+        <button id="btnTerapkanEdit" class="btn-apply" type="button">Terapkan</button>
       </div>
 
-      <div class="action-row">
+      <div class="actions">
         <button id="btnKirimSheet" class="btn-send" type="button">Kirim ke Spreadsheet</button>
-        <button id="btnBatal" class="btn-clear" type="button">Batal</button>
+        <button id="btnBatal" class="btn-cancel" type="button">Batal</button>
       </div>
-    </section>
+    </div>
 
     <div id="status" class="status">
       Siap. Tekan <b>Mulai Bicara</b> lalu ucapkan contoh: <i>"Kelas 1 seratus sembilan delapan sembilan lima"</i>.
     </div>
-
-    <p class="footer-hint">
-      Setelah suara terbaca, nilai muncul di <b>Preview</b>. Ubah angka di kotak edit jika ada yang keliru, klik <b>Terapkan Edit</b>, lalu klik <b>Kirim ke Spreadsheet</b>.
-    </p>
-  </main>
+  </div>
 
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxEbTSOx9YhUAl9Oy5ixtfJssKnpef6LhEDu-_vhgKbUNcbLYGAbLjshhVJgRZjxgMI/exec';
@@ -671,7 +591,7 @@
         return;
       }
       renderPreview(kelasDipilih, nilaiBaru);
-      setStatus(`Preview diperbarui untuk <b>KELAS ${kelasDipilih}</b>: ${nilaiBaru.join(', ')}. Klik <b>Kirim ke Spreadsheet</b> jika sudah sesuai.`);
+      setStatus(`Preview diperbarui untuk <b>KELAS ${kelasDipilih}</b>. Klik <b>Kirim ke Spreadsheet</b> jika sudah sesuai.`);
       ucapkanHasil(`Kelas ${kelasDipilih}, nilai ${nilaiBaru.join(', ')}`);
     });
 
@@ -739,7 +659,7 @@
         }
 
         renderPreview(parsed.kelas, parsed.nilai);
-        setStatus(`Preview siap untuk <b>KELAS ${parsed.kelas}</b>. Periksa/edit jika perlu, lalu klik <b>Kirim ke Spreadsheet</b>.`);
+        setStatus(`Preview siap untuk <b>KELAS ${parsed.kelas}</b>. Edit jika perlu, lalu klik <b>Kirim ke Spreadsheet</b>.`);
         ucapkanHasil(`Kelas ${parsed.kelas}, nilai ${parsed.nilai.join(', ')}`);
       };
 
