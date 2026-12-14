@@ -29,7 +29,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: flex-start;
-      gap: 10px;
+      gap: 9px;
       background:
         radial-gradient(circle at 50% 42%, rgba(30, 108, 76, 0.42), rgba(7, 29, 20, 0.96) 76%),
         repeating-linear-gradient(
@@ -254,13 +254,13 @@
       cursor: not-allowed;
     }
 
-    /* ================= TOMBOL MIC + PANDUAN DI BAWAH ================= */
+    /* ================= TOMBOL MIC + MODE + PANDUAN ================= */
     .mic-footer {
       position: relative;
       z-index: 1;
       width: 100%;
       max-width: 460px;
-      margin-top: 2px;
+      margin-top: 1px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -268,8 +268,8 @@
     }
 
     .mic-pink-btn {
-      width: 74px;
-      height: 74px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       border: none;
       background: #f45b7a;
@@ -300,28 +300,37 @@
     }
 
     .mic-pink-btn svg {
-      width: 34px;
-      height: 34px;
+      width: 33px;
+      height: 33px;
       fill: currentColor;
     }
 
     .mic-hint {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 10px;
-      font-size: 11px;
+      justify-content: center;
+      gap: 8px;
+      font-size: 10.5px;
       font-weight: 700;
       color: #e2e8f0;
-      background: rgba(7, 25, 18, 0.78);
-      padding: 2px 10px;
+      background: rgba(7, 25, 18, 0.8);
+      padding: 3px 10px;
       border-radius: 999px;
     }
 
     .mic-hint label {
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       cursor: pointer;
+    }
+
+    .mic-hint input[type="checkbox"] {
+      width: 12px;
+      height: 12px;
+      margin: 0;
+      accent-color: #34d399;
     }
 
     .status-line {
@@ -414,7 +423,7 @@
         <div id="grid40" class="grid-40"></div>
 
         <div class="board-subinfo">
-          <span>Ketuk nomor 1–40 untuk edit nilai (80–100)</span>
+          <span id="boardCounter">Ketuk 1–40 untuk edit (80–100) • 0/40</span>
           <button id="btnResetBoard" class="btn-reset-mini" type="button">Reset</button>
         </div>
       </section>
@@ -430,13 +439,21 @@
       </button>
       <div class="mic-hint">
         <span id="micStateText">Siap Rekam</span>
+        <label for="chkModeLanjut">
+          <input id="chkModeLanjut" type="checkbox" />
+          <span>Mode Lanjut</span>
+        </label>
+        <label for="chkModeContinuous">
+          <input id="chkModeContinuous" type="checkbox" />
+          <span>Continuous</span>
+        </label>
         <label for="chkSuaraBalik">
           <input id="chkSuaraBalik" type="checkbox" checked />
           <span>Suara</span>
         </label>
       </div>
       <div id="statusLine" class="status-line">
-        Pilih kelas di atas, ketuk mic, lalu ucapkan nilai: "seratus sembilan delapan sembilan lima"
+        Pilih kelas, ketuk mic, lalu ucapkan nilai: "seratus sembilan delapan sembilan lima"
       </div>
     </footer>
   </main>
@@ -448,12 +465,15 @@
     const MAX_SLOTS = 40;
 
     const grid40El = document.getElementById('grid40');
+    const boardCounter = document.getElementById('boardCounter');
     const selKelas = document.getElementById('selKelas');
     const btnResetBoard = document.getElementById('btnResetBoard');
     const btnInputSheet = document.getElementById('btnInputSheet');
     const statusLine = document.getElementById('statusLine');
     const btnMic = document.getElementById('btnMic');
     const micStateText = document.getElementById('micStateText');
+    const chkModeLanjut = document.getElementById('chkModeLanjut');
+    const chkModeContinuous = document.getElementById('chkModeContinuous');
     const chkSuaraBalik = document.getElementById('chkSuaraBalik');
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -468,6 +488,13 @@
     let rec = null;
     let isListening = false;
     let isSending = false;
+    let manualStop = false;
+    let restartTimer = null;
+
+    function updateCounter() {
+      const terisi = slots.filter(v => v !== '' && !isNaN(Number(v))).length;
+      boardCounter.textContent = `Ketuk 1–40 untuk edit (80–100) • ${terisi}/${MAX_SLOTS}`;
+    }
 
     function setStatus(htmlMsg, type = '') {
       statusLine.className = 'status-line ' + type;
@@ -478,10 +505,10 @@
       isListening = listening;
       if (listening) {
         btnMic.classList.add('listening');
-        micStateText.textContent = 'Mendengarkan...';
+        micStateText.textContent = chkModeContinuous.checked ? 'Continuous...' : 'Mendengarkan...';
       } else {
         btnMic.classList.remove('listening');
-        micStateText.textContent = 'Siap Rekam';
+        micStateText.textContent = chkModeContinuous.checked ? 'Mode Auto' : 'Siap Rekam';
       }
     }
 
@@ -703,18 +730,68 @@
 
         grid40El.appendChild(cell);
       }
+
+      updateCounter();
     }
 
     function isiSlotDariSuara(kelas, nilaiList) {
       selKelas.value = String(kelas);
-      slots = Array(MAX_SLOTS).fill('');
-      const batas = Math.min(nilaiList.length, MAX_SLOTS);
-      for (let i = 0; i < batas; i++) {
-        slots[i] = nilaiList[i];
+      const lanjut = chkModeLanjut.checked;
+
+      if (!lanjut) {
+        slots = Array(MAX_SLOTS).fill('');
       }
+
+      let cursor = 0;
+      if (lanjut) {
+        while (cursor < MAX_SLOTS && slots[cursor] !== '') {
+          cursor++;
+        }
+      }
+
+      for (let i = 0; i < nilaiList.length && cursor < MAX_SLOTS; i++) {
+        slots[cursor] = nilaiList[i];
+        cursor++;
+      }
+
       editingSlot = null;
       renderGrid();
     }
+
+    function mulaiRekamAman() {
+      if (!rec || isSending) return;
+      manualStop = false;
+      clearTimeout(restartTimer);
+      try {
+        rec.start();
+      } catch (err) {
+        if (String(err.message || err).toLowerCase().indexOf('already started') !== -1) {
+          try { rec.stop(); } catch (_) {}
+          restartTimer = setTimeout(() => {
+            if (!manualStop && !isSending) {
+              try { rec.start(); } catch (e2) {
+                setMicUI(false);
+                setStatus('Gagal memulai ulang mic: ' + e2.message, 'err');
+              }
+            }
+          }, 260);
+        } else {
+          setMicUI(false);
+          setStatus('Gagal memulai mic: ' + err.message, 'err');
+        }
+      }
+    }
+
+    chkModeContinuous.addEventListener('change', () => {
+      if (!chkModeContinuous.checked) {
+        manualStop = true;
+        clearTimeout(restartTimer);
+        if (isListening && rec) {
+          try { rec.stop(); } catch (_) {}
+        }
+      }
+      setMicUI(isListening);
+    });
 
     btnResetBoard.addEventListener('click', () => {
       if (isSending) return;
@@ -732,6 +809,12 @@
       if (nilaiFinal.length === 0) {
         setStatus('Belum ada nilai di papan. Rekam suara atau ketuk nomor 1–40 dulu.', 'err');
         return;
+      }
+
+      manualStop = true;
+      clearTimeout(restartTimer);
+      if (isListening && rec) {
+        try { rec.stop(); } catch (_) {}
       }
 
       isSending = true;
@@ -754,6 +837,7 @@
         isSending = false;
         btnInputSheet.disabled = false;
         btnMic.disabled = false;
+        setMicUI(false);
       }
     });
 
@@ -765,7 +849,8 @@
 
       rec.onstart = () => {
         setMicUI(true);
-        setStatus(`Mendengarkan untuk <b>KELAS ${selKelas.value}</b>... Ucapkan nilai (80–100).`);
+        const modeInfo = chkModeLanjut.checked ? ' (Mode Lanjut)' : '';
+        setStatus(`Mendengarkan untuk <b>KELAS ${selKelas.value}</b>${modeInfo}... Ucapkan nilai (80–100).`);
       };
 
       rec.onresult = (e) => {
@@ -778,14 +863,19 @@
         }
 
         isiSlotDariSuara(parsed.kelas, parsed.nilai);
-        setStatus(`<b>KELAS ${parsed.kelas}</b> (${parsed.nilai.length} nilai) siap. Ketuk angka untuk edit atau tekan <b>INPUT</b>.`);
+        setStatus(`<b>KELAS ${parsed.kelas}</b> (${parsed.nilai.length} nilai masuk) • Tekan <b>INPUT</b> jika sudah selesai.`);
         ucapkanHasil(`Kelas ${parsed.kelas}, nilai ${parsed.nilai.join(', ')}`);
       };
 
       rec.onerror = (e) => {
         setMicUI(false);
         if (e.error === 'no-speech') {
-          setStatus('Tidak ada suara terdeteksi. Ketuk mic lalu langsung ucapkan nilai.');
+          if (!chkModeContinuous.checked) {
+            setStatus('Tidak ada suara terdeteksi. Ketuk mic lalu langsung ucapkan nilai.');
+          }
+        } else if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          manualStop = true;
+          setStatus('Izin mikrofon ditolak browser.', 'err');
         } else {
           setStatus('Error mikrofon: ' + e.error, 'err');
         }
@@ -793,31 +883,24 @@
 
       rec.onend = () => {
         setMicUI(false);
+        if (chkModeContinuous.checked && !manualStop && !isSending) {
+          restartTimer = setTimeout(() => {
+            mulaiRekamAman();
+          }, 300);
+        }
       };
 
       btnMic.addEventListener('click', () => {
         if (!rec || isSending) return;
-        if (isListening) {
+        if (isListening || chkModeContinuous.checked && !manualStop) {
+          manualStop = true;
+          clearTimeout(restartTimer);
           try { rec.stop(); } catch (_) {}
           setMicUI(false);
+          setStatus('Rekaman dihentikan.');
           return;
         }
-        try {
-          rec.start();
-        } catch (err) {
-          if (String(err.message || err).toLowerCase().indexOf('already started') !== -1) {
-            try { rec.stop(); } catch (_) {}
-            setTimeout(() => {
-              try { rec.start(); } catch (e2) {
-                setMicUI(false);
-                setStatus('Gagal memulai ulang mic: ' + e2.message, 'err');
-              }
-            }, 250);
-          } else {
-            setMicUI(false);
-            setStatus('Gagal memulai mic: ' + err.message, 'err');
-          }
-        }
+        mulaiRekamAman();
       });
     } else {
       btnMic.disabled = true;
