@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VoiceGrade 80–100 • Input Nilai Suara</title>
+  <title>VoiceGrade 80–100 • Preview & Edit Nilai</title>
   <style>
     :root {
       --bg-base: #0b1120;
-      --bg-card: rgba(15, 23, 42, 0.88);
-      --bg-surface: rgba(30, 41, 59, 0.65);
+      --bg-card: rgba(15, 23, 42, 0.9);
+      --bg-surface: rgba(30, 41, 59, 0.7);
       --border-subtle: rgba(148, 163, 184, 0.16);
       --border-accent: rgba(16, 185, 129, 0.45);
       --text-main: #f8fafc;
@@ -19,6 +19,7 @@
       --amber-soft: rgba(245, 158, 11, 0.14);
       --rose: #f43f5e;
       --rose-soft: rgba(244, 63, 94, 0.15);
+      --sky: #38bdf8;
     }
 
     * {
@@ -42,21 +43,13 @@
 
     .app {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       background: var(--bg-card);
       backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       border-radius: 22px;
       padding: 22px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-    }
-
-    .header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 18px;
     }
 
     .badge {
@@ -88,11 +81,10 @@
       font-size: 21px;
       font-weight: 800;
       letter-spacing: -0.02em;
-      line-height: 1.25;
     }
 
     .subtitle {
-      margin: 5px 0 0;
+      margin: 5px 0 16px;
       font-size: 13px;
       color: var(--text-muted);
       line-height: 1.45;
@@ -100,21 +92,20 @@
 
     .btn-mic {
       width: 100%;
-      padding: 16px 18px;
+      padding: 15px 18px;
       border: 1px solid var(--border-accent);
       border-radius: 14px;
       background: linear-gradient(135deg, #059669 0%, #10b981 100%);
       color: #04130d;
       font-size: 16px;
       font-weight: 800;
-      letter-spacing: 0.01em;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
       box-shadow: 0 10px 26px var(--emerald-glow);
-      transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      transition: transform 0.14s ease, filter 0.2s ease;
     }
 
     .btn-mic:hover:not(:disabled) {
@@ -122,15 +113,10 @@
       transform: translateY(-1px);
     }
 
-    .btn-mic:active:not(:disabled) {
-      transform: scale(0.99);
-    }
-
     .btn-mic.listening {
       background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
       border-color: rgba(251, 113, 133, 0.5);
       color: #ffffff;
-      box-shadow: 0 10px 28px rgba(244, 63, 94, 0.35);
       animation: pulseMic 1.5s infinite;
     }
 
@@ -186,6 +172,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       margin-bottom: 8px;
     }
 
@@ -197,39 +184,147 @@
       color: var(--text-muted);
     }
 
-    .kelas-tag {
-      font-size: 12px;
-      font-weight: 700;
-      padding: 2px 9px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.15);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.3);
-    }
-
     .transcript {
-      min-height: 44px;
-      font-size: 15px;
+      min-height: 36px;
+      font-size: 14.5px;
       line-height: 1.5;
       color: #f1f5f9;
       word-break: break-word;
     }
 
+    .preview-box {
+      margin-top: 14px;
+      padding: 15px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      display: none;
+    }
+
+    .preview-box.active {
+      display: block;
+    }
+
+    .preview-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .preview-badge {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--sky);
+    }
+
+    .kelas-select {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .chips {
-      margin-top: 10px;
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 7px;
+      margin-bottom: 12px;
     }
 
     .chip {
-      padding: 4px 10px;
-      border-radius: 8px;
+      padding: 5px 11px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 800;
+      background: rgba(30, 41, 59, 0.95);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    .edit-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .edit-input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: #0b1120;
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+    }
+
+    .edit-input:focus {
+      border-color: var(--sky);
+    }
+
+    .btn-small {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
       font-size: 13px;
       font-weight: 700;
-      background: rgba(15, 23, 42, 0.85);
-      color: #fde68a;
-      border: 1px solid rgba(245, 158, 11, 0.35);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-small:hover {
+      background: rgba(56, 189, 248, 0.24);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+
+    .btn-send {
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%);
+      color: #06131f;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-send:hover:not(:disabled) {
+      filter: brightness(1.06);
+    }
+
+    .btn-send:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-clear {
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-clear:hover {
+      background: rgba(148, 163, 184, 0.1);
     }
 
     .status {
@@ -274,13 +369,9 @@
 </head>
 <body>
   <main class="app">
-    <header class="header">
-      <div>
-        <div class="badge"><span class="dot"></span> Rentang Nilai 80 – 100</div>
-        <h1>Input Nilai Suara</h1>
-        <p class="subtitle">Rekap cepat ke Google Sheets per kelas dengan konfirmasi suara.</p>
-      </div>
-    </header>
+    <div class="badge"><span class="dot"></span> Preview &amp; Edit • Nilai 80–100</div>
+    <h1>Input Nilai Suara</h1>
+    <p class="subtitle">Periksa dan edit nilai di preview sebelum dikirim ke Google Sheets.</p>
 
     <button id="btnMic" class="btn-mic" type="button">
       <span id="micIcon" aria-hidden="true">🎙️</span>
@@ -297,11 +388,44 @@
 
     <section class="panel">
       <div class="panel-top">
-        <span class="panel-title">Transkrip &amp; Nilai Terbaca</span>
-        <span id="kelasBadge" class="kelas-tag">Kelas: -</span>
+        <span class="panel-title">Transkrip Suara</span>
       </div>
       <div id="transcript" class="transcript">Belum ada suara terdeteksi...</div>
+    </section>
+
+    <section id="previewBox" class="preview-box">
+      <div class="preview-header">
+        <span class="preview-badge">Preview Nilai (Dapat Diedit)</span>
+        <select id="selKelas" class="kelas-select" aria-label="Pilih Kelas">
+          <option value="1">KELAS 1</option>
+          <option value="2">KELAS 2</option>
+          <option value="3">KELAS 3</option>
+          <option value="4">KELAS 4</option>
+          <option value="5">KELAS 5</option>
+          <option value="6">KELAS 6</option>
+          <option value="7">KELAS 7</option>
+          <option value="8">KELAS 8</option>
+          <option value="9">KELAS 9</option>
+          <option value="10">KELAS 10</option>
+        </select>
+      </div>
+
       <div id="chips" class="chips"></div>
+
+      <div class="edit-row">
+        <input
+          id="editNilaiInput"
+          class="edit-input"
+          type="text"
+          placeholder="Edit nilai (pisahkan koma/spasi), misal: 100, 98, 95"
+        />
+        <button id="btnTerapkanEdit" class="btn-small" type="button">Terapkan Edit</button>
+      </div>
+
+      <div class="action-row">
+        <button id="btnKirimSheet" class="btn-send" type="button">Kirim ke Spreadsheet</button>
+        <button id="btnBatal" class="btn-clear" type="button">Batal</button>
+      </div>
     </section>
 
     <div id="status" class="status">
@@ -309,7 +433,7 @@
     </div>
 
     <p class="footer-hint">
-      <code>"sembilan delapan"</code> &amp; <code>"sembilan puluh delapan"</code> terbaca <code>98</code>. Angka di luar <code>80–100</code> otomatis dipecah/disaring ke rentang <code>80–100</code>.
+      Setelah suara terbaca, nilai muncul di <b>Preview</b>. Ubah angka di kotak edit jika ada yang keliru, klik <b>Terapkan Edit</b>, lalu klik <b>Kirim ke Spreadsheet</b>.
     </p>
   </main>
 
@@ -323,8 +447,13 @@
     const micIcon = document.getElementById('micIcon');
     const chkSuaraBalik = document.getElementById('chkSuaraBalik');
     const transcriptEl = document.getElementById('transcript');
-    const kelasBadge = document.getElementById('kelasBadge');
+    const previewBox = document.getElementById('previewBox');
+    const selKelas = document.getElementById('selKelas');
     const chipsEl = document.getElementById('chips');
+    const editNilaiInput = document.getElementById('editNilaiInput');
+    const btnTerapkanEdit = document.getElementById('btnTerapkanEdit');
+    const btnKirimSheet = document.getElementById('btnKirimSheet');
+    const btnBatal = document.getElementById('btnBatal');
     const statusEl = document.getElementById('status');
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -342,6 +471,7 @@
     let rec = null;
     let isListening = false;
     let isSending = false;
+    let draftNilai = [];
 
     function setTombol(mendengarkan) {
       isListening = mendengarkan;
@@ -359,18 +489,6 @@
     function setStatus(htmlMsg, type = '') {
       statusEl.className = 'status ' + type;
       statusEl.innerHTML = htmlMsg;
-    }
-
-    function renderChips(kelas, nilaiList) {
-      kelasBadge.textContent = kelas ? `KELAS ${kelas}` : 'Kelas: -';
-      chipsEl.innerHTML = '';
-      if (!Array.isArray(nilaiList)) return;
-      for (const n of nilaiList) {
-        const span = document.createElement('span');
-        span.className = 'chip';
-        span.textContent = n;
-        chipsEl.appendChild(span);
-      }
     }
 
     function ucapkanHasil(teks) {
@@ -519,27 +637,84 @@
       return { kelas, nilai };
     }
 
-    async function kirimKeSheet(payload) {
+    function renderPreview(kelas, nilaiList) {
+      draftNilai = [...nilaiList];
+      selKelas.value = String(kelas);
+      editNilaiInput.value = draftNilai.join(', ');
+      chipsEl.innerHTML = '';
+
+      for (const n of draftNilai) {
+        const span = document.createElement('span');
+        span.className = 'chip';
+        span.textContent = n;
+        chipsEl.appendChild(span);
+      }
+
+      previewBox.classList.add('active');
+      btnKirimSheet.disabled = draftNilai.length === 0;
+    }
+
+    function parseInputManual(teksManual) {
+      const potongan = String(teksManual || '')
+        .replace(/[^0-9.]+/g, ' ')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean);
+      return normalisasiNilai(potongan);
+    }
+
+    btnTerapkanEdit.addEventListener('click', () => {
+      const nilaiBaru = parseInputManual(editNilaiInput.value);
+      const kelasDipilih = Number(selKelas.value);
+      if (nilaiBaru.length === 0) {
+        setStatus('Masukkan minimal satu nilai valid di rentang <b>80–100</b>.', 'err');
+        return;
+      }
+      renderPreview(kelasDipilih, nilaiBaru);
+      setStatus(`Preview diperbarui untuk <b>KELAS ${kelasDipilih}</b>: ${nilaiBaru.join(', ')}. Klik <b>Kirim ke Spreadsheet</b> jika sudah sesuai.`);
+      ucapkanHasil(`Kelas ${kelasDipilih}, nilai ${nilaiBaru.join(', ')}`);
+    });
+
+    btnBatal.addEventListener('click', () => {
+      draftNilai = [];
+      chipsEl.innerHTML = '';
+      editNilaiInput.value = '';
+      previewBox.classList.remove('active');
+      setStatus('Draft dibatalkan. Tekan <b>Mulai Bicara</b> untuk merekam ulang.');
+    });
+
+    btnKirimSheet.addEventListener('click', async () => {
       if (isSending) return;
+      const nilaiFinal = parseInputManual(editNilaiInput.value);
+      const kelasFinal = Number(selKelas.value);
+
+      if (nilaiFinal.length === 0) {
+        setStatus('Tidak ada nilai valid (80–100) untuk dikirim.', 'err');
+        return;
+      }
+
       isSending = true;
+      btnKirimSheet.disabled = true;
       btnMic.disabled = true;
-      renderChips(payload.kelas, payload.nilai);
-      setStatus(`Mengirim <b>${payload.nilai.length}</b> nilai (80–100) ke <b>KELAS ${payload.kelas}</b>...`);
+      setStatus(`Mengirim <b>${nilaiFinal.length}</b> nilai ke <b>KELAS ${kelasFinal}</b>...`);
 
       try {
         await fetch(WEB_APP_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify({ kelas: kelasFinal, nilai: nilaiFinal })
         });
-        setStatus(`Terkirim ke <b>KELAS ${payload.kelas}</b>: ${payload.nilai.join(', ')}`, 'ok');
-        ucapkanHasil(`Kelas ${payload.kelas}, nilai ${payload.nilai.join(', ')}`);
+        setStatus(`Terkirim ke <b>KELAS ${kelasFinal}</b>: ${nilaiFinal.join(', ')}`, 'ok');
+        ucapkanHasil(`Terkirim ke kelas ${kelasFinal}`);
+      } catch (err) {
+        setStatus('Gagal mengirim data: ' + err.message, 'err');
       } finally {
         isSending = false;
+        btnKirimSheet.disabled = false;
         btnMic.disabled = false;
       }
-    }
+    });
 
     if (SpeechRecognition) {
       rec = new SpeechRecognition();
@@ -552,22 +727,20 @@
         setStatus('Mendengarkan... Ucapkan kelas dan nilai (rentang 80–100).');
       };
 
-      rec.onresult = async (e) => {
+      rec.onresult = (e) => {
         const hasil = e.results[0][0].transcript;
         transcriptEl.textContent = hasil;
 
         const parsed = parseUcapan(hasil);
         if (parsed.error) {
-          renderChips(null, []);
+          previewBox.classList.remove('active');
           setStatus(parsed.error, 'err');
           return;
         }
 
-        try {
-          await kirimKeSheet(parsed);
-        } catch (err) {
-          setStatus('Gagal mengirim data: ' + err.message, 'err');
-        }
+        renderPreview(parsed.kelas, parsed.nilai);
+        setStatus(`Preview siap untuk <b>KELAS ${parsed.kelas}</b>. Periksa/edit jika perlu, lalu klik <b>Kirim ke Spreadsheet</b>.`);
+        ucapkanHasil(`Kelas ${parsed.kelas}, nilai ${parsed.nilai.join(', ')}`);
       };
 
       rec.onerror = (e) => {
