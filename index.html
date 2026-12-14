@@ -3,52 +3,328 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aplikasi Input Nilai Suara (10 - 100)</title>
+  <title>VoiceGrade 80–100 • Input Nilai Suara</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; padding: 16px; background: #f1f5f9; color: #0f172a; }
-    .app { max-width: 480px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
-    h1 { font-size: 20px; margin: 0 0 12px; }
-    button {
-      width: 100%; padding: 16px; font-size: 17px; font-weight: 700;
-      border: none; border-radius: 12px; background: #2563eb; color: #fff; cursor: pointer;
+    :root {
+      --bg-base: #0b1120;
+      --bg-card: rgba(15, 23, 42, 0.88);
+      --bg-surface: rgba(30, 41, 59, 0.65);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-accent: rgba(16, 185, 129, 0.45);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.15);
     }
-    button.listening { background: #dc2626; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .opsi { margin-top: 12px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #334155; }
-    .box { margin-top: 14px; padding: 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; min-height: 64px; font-size: 15px; }
-    .status { margin-top: 12px; padding: 12px; border-radius: 10px; font-size: 14px; background: #e2e8f0; }
-    .ok { background: #dcfce7; color: #166534; }
-    .err { background: #fee2e2; color: #991b1b; }
-    .hint { margin-top: 14px; font-size: 13px; color: #475569; line-height: 1.5; }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px 16px;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(16, 185, 129, 0.16), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(245, 158, 11, 0.12), transparent 45%),
+        linear-gradient(180deg, #070b14 0%, var(--bg-base) 100%);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 500px;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: var(--amber-soft);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      margin-bottom: 8px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      margin: 5px 0 0;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .btn-mic {
+      width: 100%;
+      padding: 16px 18px;
+      border: 1px solid var(--border-accent);
+      border-radius: 14px;
+      background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      color: #04130d;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 10px 26px var(--emerald-glow);
+      transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-mic:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .btn-mic:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .btn-mic.listening {
+      background: linear-gradient(135deg, #e11d48 0%, #f43f5e 100%);
+      border-color: rgba(251, 113, 133, 0.5);
+      color: #ffffff;
+      box-shadow: 0 10px 28px rgba(244, 63, 94, 0.35);
+      animation: pulseMic 1.5s infinite;
+    }
+
+    .btn-mic:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    @keyframes pulseMic {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(244, 63, 94, 0); }
+    }
+
+    .toolbar {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      accent-color: var(--emerald);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .panel {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .panel-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .kelas-tag {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .transcript {
+      min-height: 44px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: #f1f5f9;
+      word-break: break-word;
+    }
+
+    .chips {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.85);
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .status {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      background: rgba(51, 65, 85, 0.45);
+      border: 1px solid var(--border-subtle);
+      color: #e2e8f0;
+    }
+
+    .status.ok {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #a7f3d0;
+    }
+
+    .status.err {
+      background: var(--rose-soft);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fecdd3;
+    }
+
+    .footer-hint {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .footer-hint code {
+      color: #fcd34d;
+      background: rgba(15, 23, 42, 0.8);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
   </style>
 </head>
 <body>
-  <div class="app">
-    <h1>Input Nilai Suara (Min 2 Digit - Max 100)</h1>
-    <button id="btnMic" type="button">Mulai Bicara</button>
+  <main class="app">
+    <header class="header">
+      <div>
+        <div class="badge"><span class="dot"></span> Rentang Nilai 80 – 100</div>
+        <h1>Input Nilai Suara</h1>
+        <p class="subtitle">Rekap cepat ke Google Sheets per kelas dengan konfirmasi suara.</p>
+      </div>
+    </header>
 
-    <label class="opsi">
-      <input id="chkSuaraBalik" type="checkbox" checked />
-      <span>Bacakan ulang hasil nilai yang terdeteksi (suara)</span>
-    </label>
+    <button id="btnMic" class="btn-mic" type="button">
+      <span id="micIcon" aria-hidden="true">🎙️</span>
+      <span id="btnText">Mulai Bicara</span>
+    </button>
 
-    <div class="box" id="transcript">Belum ada suara terdeteksi...</div>
-    <div class="status" id="status">Siap. Tekan tombol lalu ucapkan contoh: "Kelas 1 100 98 78 99 89".</div>
-
-    <div class="hint">
-      <b>Aturan Nilai:</b> Minimal 2 digit (<code>10</code>) dan maksimal 3 digit (<code>100</code>). Angka di atas <code>100</code> otomatis dipecah menjadi nilai <code>10–100</code> (contoh: <code>1009878</code> menjadi <code>100, 98, 78</code>).
+    <div class="toolbar">
+      <label class="toggle-label" for="chkSuaraBalik">
+        <input id="chkSuaraBalik" type="checkbox" checked />
+        <span>Suara konfirmasi hasil</span>
+      </label>
+      <span style="color: var(--text-muted); font-size: 12px;">ID • 80–100</span>
     </div>
-  </div>
+
+    <section class="panel">
+      <div class="panel-top">
+        <span class="panel-title">Transkrip &amp; Nilai Terbaca</span>
+        <span id="kelasBadge" class="kelas-tag">Kelas: -</span>
+      </div>
+      <div id="transcript" class="transcript">Belum ada suara terdeteksi...</div>
+      <div id="chips" class="chips"></div>
+    </section>
+
+    <div id="status" class="status">
+      Siap. Tekan <b>Mulai Bicara</b> lalu ucapkan contoh: <i>"Kelas 1 seratus sembilan delapan sembilan lima"</i>.
+    </div>
+
+    <p class="footer-hint">
+      <code>"sembilan delapan"</code> &amp; <code>"sembilan puluh delapan"</code> terbaca <code>98</code>. Angka di luar <code>80–100</code> otomatis dipecah/disaring ke rentang <code>80–100</code>.
+    </p>
+  </main>
 
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxEbTSOx9YhUAl9Oy5ixtfJssKnpef6LhEDu-_vhgKbUNcbLYGAbLjshhVJgRZjxgMI/exec';
-    const NILAI_MIN = 10;
+    const NILAI_MIN = 80;
     const NILAI_MAX = 100;
 
     const btnMic = document.getElementById('btnMic');
+    const btnText = document.getElementById('btnText');
+    const micIcon = document.getElementById('micIcon');
     const chkSuaraBalik = document.getElementById('chkSuaraBalik');
     const transcriptEl = document.getElementById('transcript');
+    const kelasBadge = document.getElementById('kelasBadge');
+    const chipsEl = document.getElementById('chips');
     const statusEl = document.getElementById('status');
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -71,16 +347,30 @@
       isListening = mendengarkan;
       if (mendengarkan) {
         btnMic.classList.add('listening');
-        btnMic.textContent = 'Mendengarkan... (Ketuk untuk Stop)';
+        micIcon.textContent = '⏹️';
+        btnText.textContent = 'Mendengarkan... (Ketuk untuk Stop)';
       } else {
         btnMic.classList.remove('listening');
-        btnMic.textContent = 'Mulai Bicara';
+        micIcon.textContent = '🎙️';
+        btnText.textContent = 'Mulai Bicara';
       }
     }
 
-    function setStatus(msg, type = '') {
+    function setStatus(htmlMsg, type = '') {
       statusEl.className = 'status ' + type;
-      statusEl.textContent = msg;
+      statusEl.innerHTML = htmlMsg;
+    }
+
+    function renderChips(kelas, nilaiList) {
+      kelasBadge.textContent = kelas ? `KELAS ${kelas}` : 'Kelas: -';
+      chipsEl.innerHTML = '';
+      if (!Array.isArray(nilaiList)) return;
+      for (const n of nilaiList) {
+        const span = document.createElement('span');
+        span.className = 'chip';
+        span.textContent = n;
+        chipsEl.appendChild(span);
+      }
     }
 
     function ucapkanHasil(teks) {
@@ -95,9 +385,7 @@
       } catch (_) {}
     }
 
-    // Memecah angka ke nilai valid 10..100 (2 digit s.d. 100)
-    // Contoh: 1009878 -> [100, 98, 78], 98789989 -> [98, 78, 99, 89]
-    function pecahNilai10Sampai100(num) {
+    function pecahNilai80Sampai100(num) {
       if (isNaN(num)) return [];
       if (num >= NILAI_MIN && num <= NILAI_MAX) return [num];
       if (num < NILAI_MIN) return [];
@@ -107,30 +395,17 @@
       let idx = 0;
 
       while (idx < str.length) {
-        // Prioritas 100 jika diawali "100"
         if (str.slice(idx, idx + 3) === '100') {
           hasil.push(100);
           idx += 3;
           continue;
         }
-
-        // Ambil 2 digit (10..99)
         if (idx + 1 < str.length) {
           const dua = Number(str.slice(idx, idx + 2));
           if (dua >= NILAI_MIN && dua <= NILAI_MAX) {
             hasil.push(dua);
             idx += 2;
             continue;
-          }
-        }
-
-        // Jika sisa 1 digit (misal awalan '0' atau sisa terakhir), gabung dengan angka sebelumnya jika ada
-        const satu = Number(str.slice(idx, idx + 1));
-        if (hasil.length > 0) {
-          const prev = hasil[hasil.length - 1];
-          const gabungan = Number(String(prev) + String(satu));
-          if (gabungan <= NILAI_MAX) {
-            hasil[hasil.length - 1] = gabungan;
           }
         }
         idx += 1;
@@ -147,7 +422,7 @@
         if (!Number.isInteger(n) && n >= NILAI_MIN && n <= NILAI_MAX) {
           out.push(n);
         } else {
-          out.push(...pecahNilai10Sampai100(n));
+          out.push(...pecahNilai80Sampai100(n));
         }
       }
       return out;
@@ -157,7 +432,7 @@
       const bersih = String(teks || '').toLowerCase().trim();
       const matchKelas = bersih.match(/\bkelas\s+(\d+|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh)\b/);
       if (!matchKelas) {
-        return { error: 'Sebutkan "Kelas [1-10]" terlebih dahulu. Contoh: "Kelas 1 100 98 78".' };
+        return { error: 'Sebutkan "Kelas [1-10]" terlebih dahulu. Contoh: "Kelas 1 sembilan delapan sembilan lima".' };
       }
 
       const rawK = matchKelas[1];
@@ -177,11 +452,13 @@
           i++;
           continue;
         }
+
         if (t === 'seratus') {
           mentah.push(100);
           i++;
           continue;
         }
+
         if (mapSatuan.hasOwnProperty(t) && tokens[i + 1] === 'ratus') {
           let total = mapSatuan[t] * 100;
           i += 2;
@@ -198,25 +475,46 @@
           mentah.push(total);
           continue;
         }
+
         if (t === 'sepuluh') { mentah.push(10); i++; continue; }
         if (t === 'sebelas') { mentah.push(11); i++; continue; }
         if (mapSatuan.hasOwnProperty(t) && tokens[i + 1] === 'belas') {
           mentah.push(10 + mapSatuan[t]); i += 2; continue;
         }
+
         if (mapSatuan.hasOwnProperty(t) && tokens[i + 1] === 'puluh') {
-          let total = mapSatuan[t] * 10; i += 2;
-          if (mapSatuan.hasOwnProperty(tokens[i])) { total += mapSatuan[tokens[i]]; i++; }
-          mentah.push(total); continue;
+          let total = mapSatuan[t] * 10;
+          i += 2;
+          if (mapSatuan.hasOwnProperty(tokens[i])) {
+            total += mapSatuan[tokens[i]];
+            i++;
+          }
+          mentah.push(total);
+          continue;
         }
+
+        if (mapSatuan.hasOwnProperty(t) && tokens[i + 1] && mapSatuan.hasOwnProperty(tokens[i + 1])) {
+          const s1 = mapSatuan[t];
+          const s2 = mapSatuan[tokens[i + 1]];
+          if (s1 >= 1 && s1 <= 9 && s2 >= 0 && s2 <= 9) {
+            mentah.push(s1 * 10 + s2);
+            i += 2;
+            continue;
+          }
+        }
+
         if (mapSatuan.hasOwnProperty(t)) {
-          mentah.push(mapSatuan[t]); i++; continue;
+          mentah.push(mapSatuan[t]);
+          i++;
+          continue;
         }
+
         i++;
       }
 
       const nilai = normalisasiNilai(mentah);
       if (nilai.length === 0) {
-        return { error: `Kelas ${kelas} terdeteksi, namun tidak ada nilai (10–100) yang terbaca.` };
+        return { error: `Kelas ${kelas} terdeteksi, namun tidak ada nilai (80–100) yang terbaca.` };
       }
       return { kelas, nilai };
     }
@@ -225,7 +523,8 @@
       if (isSending) return;
       isSending = true;
       btnMic.disabled = true;
-      setStatus(`Mengirim ${payload.nilai.length} nilai (10–100) ke KELAS ${payload.kelas}...`);
+      renderChips(payload.kelas, payload.nilai);
+      setStatus(`Mengirim <b>${payload.nilai.length}</b> nilai (80–100) ke <b>KELAS ${payload.kelas}</b>...`);
 
       try {
         await fetch(WEB_APP_URL, {
@@ -234,8 +533,7 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        const ringkasan = `Terkirim ke KELAS ${payload.kelas}: ${payload.nilai.join(', ')}`;
-        setStatus(ringkasan, 'ok');
+        setStatus(`Terkirim ke <b>KELAS ${payload.kelas}</b>: ${payload.nilai.join(', ')}`, 'ok');
         ucapkanHasil(`Kelas ${payload.kelas}, nilai ${payload.nilai.join(', ')}`);
       } finally {
         isSending = false;
@@ -251,7 +549,7 @@
 
       rec.onstart = () => {
         setTombol(true);
-        setStatus('Silakan bicara... (Nilai 10–100, >100 otomatis dipecah)');
+        setStatus('Mendengarkan... Ucapkan kelas dan nilai (rentang 80–100).');
       };
 
       rec.onresult = async (e) => {
@@ -260,6 +558,7 @@
 
         const parsed = parseUcapan(hasil);
         if (parsed.error) {
+          renderChips(null, []);
           setStatus(parsed.error, 'err');
           return;
         }
@@ -274,7 +573,7 @@
       rec.onerror = (e) => {
         setTombol(false);
         if (e.error === 'no-speech') {
-          setStatus('Tidak ada suara terdeteksi. Ketuk Mulai Bicara lalu langsung ucapkan.');
+          setStatus('Tidak ada suara terdeteksi. Ketuk <b>Mulai Bicara</b> lalu langsung ucapkan.');
         } else {
           setStatus('Error mikrofon: ' + e.error, 'err');
         }
