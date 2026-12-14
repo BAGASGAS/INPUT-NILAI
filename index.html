@@ -453,7 +453,7 @@
         </label>
       </div>
       <div id="statusLine" class="status-line">
-        Pilih kelas, ketuk mic, lalu ucapkan nilai: "seratus sembilan delapan sembilan lima"
+        Pilih kelas, rekam nilai per kelas, lalu klik INPUT untuk kirim semua kelas sekaligus.
       </div>
     </footer>
   </main>
@@ -463,6 +463,7 @@
     const NILAI_MIN = 80;
     const NILAI_MAX = 100;
     const MAX_SLOTS = 40;
+    const MAX_CLASSES = 10;
 
     const grid40El = document.getElementById('grid40');
     const boardCounter = document.getElementById('boardCounter');
@@ -483,7 +484,12 @@
       'lima': 5, 'enam': 6, 'tujuh': 7, 'delapan': 8, 'sembilan': 9
     };
 
-    let slots = Array(MAX_SLOTS).fill('');
+    // Penyimpanan terpisah per kelas (1..10) agar tidak hilang saat pindah dropdown
+    const dataPerKelas = {};
+    for (let k = 1; k <= MAX_CLASSES; k++) {
+      dataPerKelas[k] = Array(MAX_SLOTS).fill('');
+    }
+
     let editingSlot = null;
     let rec = null;
     let isListening = false;
@@ -491,9 +497,35 @@
     let manualStop = false;
     let restartTimer = null;
 
+    function getKelasAktif() {
+      return Number(selKelas.value) || 1;
+    }
+
+    function getSlotsAktif() {
+      return dataPerKelas[getKelasAktif()];
+    }
+
+    function getKelasTerisi() {
+      const list = [];
+      for (let k = 1; k <= MAX_CLASSES; k++) {
+        const vals = dataPerKelas[k]
+          .filter(v => v !== '' && !isNaN(Number(v)))
+          .map(Number);
+        if (vals.length > 0) {
+          list.push({ kelas: k, nilai: vals });
+        }
+      }
+      return list;
+    }
+
     function updateCounter() {
+      const slots = getSlotsAktif();
       const terisi = slots.filter(v => v !== '' && !isNaN(Number(v))).length;
-      boardCounter.textContent = `Ketuk 1–40 untuk edit (80–100) • ${terisi}/${MAX_SLOTS}`;
+      const siapKirim = getKelasTerisi();
+      const infoKelas = siapKirim.length > 0
+        ? ` • Siap kirim: ${siapKirim.map(x => 'K' + x.kelas + '(' + x.nilai.length + ')').join(', ')}`
+        : '';
+      boardCounter.textContent = `Kelas ${getKelasAktif()}: ${terisi}/${MAX_SLOTS}${infoKelas}`;
     }
 
     function setStatus(htmlMsg, type = '') {
@@ -568,7 +600,7 @@
     }
 
     function parseUcapan(teks) {
-      const kelas = Number(selKelas.value) || 1;
+      const kelas = getKelasAktif();
       const bersih = String(teks || '')
         .toLowerCase()
         .replace(/\bkelas\b/g, ' ')
@@ -655,6 +687,7 @@
     }
 
     function simpanEditSlot(idx, rawVal) {
+      const slots = getSlotsAktif();
       const bersih = String(rawVal || '').trim();
       if (bersih === '') {
         slots[idx] = '';
@@ -671,6 +704,7 @@
     }
 
     function renderGrid() {
+      const slots = getSlotsAktif();
       grid40El.innerHTML = '';
 
       for (let i = 0; i < MAX_SLOTS; i++) {
@@ -735,25 +769,22 @@
     }
 
     function isiSlotDariSuara(kelas, nilaiList) {
-      selKelas.value = String(kelas);
       const lanjut = chkModeLanjut.checked;
-
-      if (!lanjut) {
-        slots = Array(MAX_SLOTS).fill('');
-      }
+      let targetSlots = lanjut ? dataPerKelas[kelas] : Array(MAX_SLOTS).fill('');
 
       let cursor = 0;
       if (lanjut) {
-        while (cursor < MAX_SLOTS && slots[cursor] !== '') {
+        while (cursor < MAX_SLOTS && targetSlots[cursor] !== '') {
           cursor++;
         }
       }
 
       for (let i = 0; i < nilaiList.length && cursor < MAX_SLOTS; i++) {
-        slots[cursor] = nilaiList[i];
+        targetSlots[cursor] = nilaiList[i];
         cursor++;
       }
 
+      dataPerKelas[kelas] = targetSlots;
       editingSlot = null;
       renderGrid();
     }
@@ -782,6 +813,13 @@
       }
     }
 
+    selKelas.addEventListener('change', () => {
+      editingSlot = null;
+      renderGrid();
+      const terisi = getSlotsAktif().filter(v => v !== '').length;
+      setStatus(`Pindah ke <b>KELAS ${getKelasAktif()}</b> (${terisi} nilai tersimpan).`);
+    });
+
     chkModeContinuous.addEventListener('change', () => {
       if (!chkModeContinuous.checked) {
         manualStop = true;
@@ -795,19 +833,19 @@
 
     btnResetBoard.addEventListener('click', () => {
       if (isSending) return;
-      slots = Array(MAX_SLOTS).fill('');
+      const k = getKelasAktif();
+      dataPerKelas[k] = Array(MAX_SLOTS).fill('');
       editingSlot = null;
       renderGrid();
-      setStatus(`Papan KELAS ${selKelas.value} dikosongkan. Ketuk mic lalu ucapkan nilai.`);
+      setStatus(`Papan <b>KELAS ${k}</b> dikosongkan. Kelas lain tetap aman.`);
     });
 
     btnInputSheet.addEventListener('click', async () => {
       if (isSending) return;
-      const nilaiFinal = slots.filter(v => v !== '' && !isNaN(Number(v))).map(Number);
-      const kelasFinal = Number(selKelas.value);
+      const batches = getKelasTerisi();
 
-      if (nilaiFinal.length === 0) {
-        setStatus('Belum ada nilai di papan. Rekam suara atau ketuk nomor 1–40 dulu.', 'err');
+      if (batches.length === 0) {
+        setStatus('Belum ada nilai di kelas mana pun. Rekam suara atau ketuk nomor 1–40 dulu.', 'err');
         return;
       }
 
@@ -820,17 +858,26 @@
       isSending = true;
       btnInputSheet.disabled = true;
       btnMic.disabled = true;
-      setStatus(`Mengirim <b>${nilaiFinal.length}</b> nilai ke <b>KELAS ${kelasFinal}</b>...`);
+
+      const labelKelas = batches.map(b => 'KELAS ' + b.kelas).join(', ');
+      setStatus(`Mengirim sekaligus <b>${labelKelas}</b>...`);
 
       try {
         await fetch(WEB_APP_URL, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ kelas: kelasFinal, nilai: nilaiFinal })
+          body: JSON.stringify({ batches: batches })
         });
-        setStatus(`Berhasil masuk <b>KELAS ${kelasFinal}</b> (${nilaiFinal.length} nilai): ${nilaiFinal.join(', ')}`, 'ok');
-        ucapkanHasil(`Terkirim ke kelas ${kelasFinal}`);
+
+        for (let i = 0; i < batches.length; i++) {
+          dataPerKelas[batches[i].kelas] = Array(MAX_SLOTS).fill('');
+        }
+        editingSlot = null;
+        renderGrid();
+
+        setStatus(`Berhasil dikirim sekaligus ke <b>${labelKelas}</b>!`, 'ok');
+        ucapkanHasil(`Terkirim ke ${batches.map(b => 'kelas ' + b.kelas).join(' dan ')}`);
       } catch (err) {
         setStatus('Gagal mengirim data: ' + err.message, 'err');
       } finally {
@@ -850,7 +897,7 @@
       rec.onstart = () => {
         setMicUI(true);
         const modeInfo = chkModeLanjut.checked ? ' (Mode Lanjut)' : '';
-        setStatus(`Mendengarkan untuk <b>KELAS ${selKelas.value}</b>${modeInfo}... Ucapkan nilai (80–100).`);
+        setStatus(`Mendengarkan untuk <b>KELAS ${getKelasAktif()}</b>${modeInfo}... Ucapkan nilai (80–100).`);
       };
 
       rec.onresult = (e) => {
@@ -863,7 +910,7 @@
         }
 
         isiSlotDariSuara(parsed.kelas, parsed.nilai);
-        setStatus(`<b>KELAS ${parsed.kelas}</b> (${parsed.nilai.length} nilai masuk) • Tekan <b>INPUT</b> jika sudah selesai.`);
+        setStatus(`<b>KELAS ${parsed.kelas}</b> tersimpan (${parsed.nilai.length} nilai baru). Ganti kelas atau tekan <b>INPUT</b>.`);
         ucapkanHasil(`Kelas ${parsed.kelas}, nilai ${parsed.nilai.join(', ')}`);
       };
 
@@ -892,7 +939,7 @@
 
       btnMic.addEventListener('click', () => {
         if (!rec || isSending) return;
-        if (isListening || chkModeContinuous.checked && !manualStop) {
+        if (isListening || (chkModeContinuous.checked && !manualStop)) {
           manualStop = true;
           clearTimeout(restartTimer);
           try { rec.stop(); } catch (_) {}
