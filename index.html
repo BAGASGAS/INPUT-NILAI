@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Aplikasi Input Nilai Suara</title>
+  <title>Aplikasi Input Nilai Suara (10 - 100)</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; padding: 16px; background: #f1f5f9; color: #0f172a; }
@@ -15,7 +15,8 @@
     }
     button.listening { background: #dc2626; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .box { margin-top: 14px; padding: 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; min-height: 64px; }
+    .opsi { margin-top: 12px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: #334155; }
+    .box { margin-top: 14px; padding: 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; min-height: 64px; font-size: 15px; }
     .status { margin-top: 12px; padding: 12px; border-radius: 10px; font-size: 14px; background: #e2e8f0; }
     .ok { background: #dcfce7; color: #166534; }
     .err { background: #fee2e2; color: #991b1b; }
@@ -24,22 +25,29 @@
 </head>
 <body>
   <div class="app">
-    <h1>Input Nilai Suara ke Spreadsheet</h1>
+    <h1>Input Nilai Suara (Min 2 Digit - Max 100)</h1>
     <button id="btnMic" type="button">Mulai Bicara</button>
+
+    <label class="opsi">
+      <input id="chkSuaraBalik" type="checkbox" checked />
+      <span>Bacakan ulang hasil nilai yang terdeteksi (suara)</span>
+    </label>
 
     <div class="box" id="transcript">Belum ada suara terdeteksi...</div>
     <div class="status" id="status">Siap. Tekan tombol lalu ucapkan contoh: "Kelas 1 100 98 78 99 89".</div>
 
     <div class="hint">
-      <b>Tips:</b> Sebutkan <i>Kelas [1-10]</i> diikuti angka nilai dengan jeda singkat antar angka (maksimal 100).
+      <b>Aturan Nilai:</b> Minimal 2 digit (<code>10</code>) dan maksimal 3 digit (<code>100</code>). Angka di atas <code>100</code> otomatis dipecah menjadi nilai <code>10–100</code> (contoh: <code>1009878</code> menjadi <code>100, 98, 78</code>).
     </div>
   </div>
 
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxEbTSOx9YhUAl9Oy5ixtfJssKnpef6LhEDu-_vhgKbUNcbLYGAbLjshhVJgRZjxgMI/exec';
+    const NILAI_MIN = 10;
     const NILAI_MAX = 100;
 
     const btnMic = document.getElementById('btnMic');
+    const chkSuaraBalik = document.getElementById('chkSuaraBalik');
     const transcriptEl = document.getElementById('transcript');
     const statusEl = document.getElementById('status');
 
@@ -75,44 +83,71 @@
       statusEl.textContent = msg;
     }
 
-    function pecahNilaiKeBatas100(num) {
-      if (isNaN(num) || num < 0) return [];
-      if (num <= NILAI_MAX) return [num];
+    function ucapkanHasil(teks) {
+      if (!chkSuaraBalik.checked) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(teks);
+        utter.lang = 'id-ID';
+        utter.rate = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    // Memecah angka ke nilai valid 10..100 (2 digit s.d. 100)
+    // Contoh: 1009878 -> [100, 98, 78], 98789989 -> [98, 78, 99, 89]
+    function pecahNilai10Sampai100(num) {
+      if (isNaN(num)) return [];
+      if (num >= NILAI_MIN && num <= NILAI_MAX) return [num];
+      if (num < NILAI_MIN) return [];
 
       const str = String(Math.floor(num));
       const hasil = [];
       let idx = 0;
 
       while (idx < str.length) {
+        // Prioritas 100 jika diawali "100"
         if (str.slice(idx, idx + 3) === '100') {
           hasil.push(100);
           idx += 3;
           continue;
         }
+
+        // Ambil 2 digit (10..99)
         if (idx + 1 < str.length) {
-          const duaDigit = Number(str.slice(idx, idx + 2));
-          if (duaDigit <= NILAI_MAX) {
-            hasil.push(duaDigit);
+          const dua = Number(str.slice(idx, idx + 2));
+          if (dua >= NILAI_MIN && dua <= NILAI_MAX) {
+            hasil.push(dua);
             idx += 2;
             continue;
           }
         }
-        const satuDigit = Number(str.slice(idx, idx + 1));
-        hasil.push(satuDigit);
+
+        // Jika sisa 1 digit (misal awalan '0' atau sisa terakhir), gabung dengan angka sebelumnya jika ada
+        const satu = Number(str.slice(idx, idx + 1));
+        if (hasil.length > 0) {
+          const prev = hasil[hasil.length - 1];
+          const gabungan = Number(String(prev) + String(satu));
+          if (gabungan <= NILAI_MAX) {
+            hasil[hasil.length - 1] = gabungan;
+          }
+        }
         idx += 1;
       }
+
       return hasil;
     }
 
-    function normalisasiDaftarNilai(rawList) {
+    function normalisasiNilai(rawList) {
       const out = [];
       for (const item of rawList) {
         const n = Number(item);
         if (isNaN(n)) continue;
-        if (!Number.isInteger(n) && n >= 0 && n <= NILAI_MAX) {
+        if (!Number.isInteger(n) && n >= NILAI_MIN && n <= NILAI_MAX) {
           out.push(n);
         } else {
-          out.push(...pecahNilaiKeBatas100(n));
+          out.push(...pecahNilai10Sampai100(n));
         }
       }
       return out;
@@ -179,9 +214,9 @@
         i++;
       }
 
-      const nilai = normalisasiDaftarNilai(mentah);
+      const nilai = normalisasiNilai(mentah);
       if (nilai.length === 0) {
-        return { error: `Kelas ${kelas} terdeteksi, namun tidak ada nilai angka yang terbaca.` };
+        return { error: `Kelas ${kelas} terdeteksi, namun tidak ada nilai (10–100) yang terbaca.` };
       }
       return { kelas, nilai };
     }
@@ -190,7 +225,7 @@
       if (isSending) return;
       isSending = true;
       btnMic.disabled = true;
-      setStatus(`Mengirim ${payload.nilai.length} nilai ke KELAS ${payload.kelas}...`);
+      setStatus(`Mengirim ${payload.nilai.length} nilai (10–100) ke KELAS ${payload.kelas}...`);
 
       try {
         await fetch(WEB_APP_URL, {
@@ -199,7 +234,9 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        setStatus(`Terkirim ke KELAS ${payload.kelas}: ${payload.nilai.join(', ')}`, 'ok');
+        const ringkasan = `Terkirim ke KELAS ${payload.kelas}: ${payload.nilai.join(', ')}`;
+        setStatus(ringkasan, 'ok');
+        ucapkanHasil(`Kelas ${payload.kelas}, nilai ${payload.nilai.join(', ')}`);
       } finally {
         isSending = false;
         btnMic.disabled = false;
@@ -214,7 +251,7 @@
 
       rec.onstart = () => {
         setTombol(true);
-        setStatus('Silakan bicara... (Nilai otomatis disesuaikan max 100)');
+        setStatus('Silakan bicara... (Nilai 10–100, >100 otomatis dipecah)');
       };
 
       rec.onresult = async (e) => {
