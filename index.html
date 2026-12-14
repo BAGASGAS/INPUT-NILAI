@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aplikasi Input Nilai Suara</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: #f1f5f9; color: #0f172a; }
+    .app { max-width: 480px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    button {
+      width: 100%; padding: 16px; font-size: 17px; font-weight: 700;
+      border: none; border-radius: 12px; background: #2563eb; color: #fff; cursor: pointer;
+    }
+    button.listening { background: #dc2626; }
+    .box { margin-top: 14px; padding: 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; min-height: 64px; }
+    .status { margin-top: 12px; padding: 12px; border-radius: 10px; font-size: 14px; background: #e2e8f0; }
+    .ok { background: #dcfce7; color: #166534; }
+    .err { background: #fee2e2; color: #991b1b; }
+    .hint { margin-top: 14px; font-size: 13px; color: #475569; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Input Nilai Suara ke Spreadsheet</h1>
+    <button id="btnMic" type="button">Mulai Bicara</button>
+
+    <div class="box" id="transcript">Belum ada suara terdeteksi...</div>
+    <div class="status" id="status">Siap. Tekan tombol lalu ucapkan contoh: "Kelas 1 100 98 78 99 89".</div>
+
+    <div class="hint">
+      <b>Tips:</b> Sebutkan <i>Kelas [1-10]</i> diikuti angka nilai dengan jeda singkat antar angka.
+    </div>
+  </div>
+
+  <script>
+    const WEB_APP_URL = 'https://docs.google.com/spreadsheets/d/1hciRk3nY6oU-jhRh0b_xBEjedap30sxKVb-pt4-CC5o/edit?gid=0#gid=0';
+
+    const btnMic = document.getElementById('btnMic');
+    const transcriptEl = document.getElementById('transcript');
+    const statusEl = document.getElementById('status');
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const mapAngka = {
+      satu: 1, dua: 2, tiga: 3, empat: 4, lima: 5,
+      enam: 6, tujuh: 7, delapan: 8, sembilan: 9, sepuluh: 10
+    };
+
+    let rec = null;
+    let isListening = false;
+
+    function setStatus(msg, type = '') {
+      statusEl.className = 'status ' + type;
+      statusEl.textContent = msg;
+    }
+
+    function parseUcapan(teks) {
+      const bersih = String(teks || '').toLowerCase().trim();
+      const matchKelas = bersih.match(/kelas\s+(\d+|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh)/);
+      if (!matchKelas) return { error: 'Sebutkan "Kelas [1-10]" terlebih dahulu.' };
+
+      const rawK = matchKelas[1];
+      const kelas = isNaN(rawK) ? mapAngka[rawK] : parseInt(rawK, 10);
+      const sisa = bersih.replace(matchKelas[0], '');
+      const angka = (sisa.match(/\d+(\.\d+)?/g) || []).map(Number);
+
+      if (angka.length === 0) return { error: `Kelas ${kelas} terdeteksi, namun tidak ada nilai angka.` };
+      return { kelas, nilai: angka };
+    }
+
+    async function kirimKeSheet(payload) {
+      setStatus('Mengirim ke Spreadsheet...');
+      await fetch(WEB_APP_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      setStatus(`Terkirim ke KELAS ${payload.kelas}: ${payload.nilai.join(', ')}`, 'ok');
+    }
+
+    if (SpeechRecognition) {
+      rec = new SpeechRecognition();
+      rec.lang = 'id-ID';
+      rec.interimResults = false;
+
+      rec.onstart = () => {
+        isListening = true;
+        btnMic.classList.add('listening');
+        btnMic.textContent = 'Mendengarkan... (Ketuk untuk Stop)';
+        setStatus('Silakan bicara...');
+      };
+
+      rec.onresult = async (e) => {
+        const hasil = e.results[0][0].transcript;
+        transcriptEl.textContent = hasil;
+        const parsed = parseUcapan(hasil);
+        if (parsed.error) {
+          setStatus(parsed.error, 'err');
+          return;
+        }
+        try {
+          await kirimKeSheet(parsed);
+        } catch (err) {
+          setStatus('Gagal mengirim data: ' + err.message, 'err');
+        }
+      };
+
+      rec.onerror = (e) => {
+        isListening = false;
+        btnMic.classList.remove('listening');
+        btnMic.textContent = 'Mulai Bicara';
+        setStatus('Error mikrofon: ' + e.error, 'err');
+      };
+
+      rec.onend = () => {
+        isListening = false;
+        btnMic.classList.remove('listening');
+        btnMic.textContent = 'Mulai Bicara';
+      };
+
+      btnMic.addEventListener('click', () => {
+        if (isListening) {
+          rec.stop();
+        } else {
+          try { rec.start(); } catch (err) { setStatus('Gagal memulai mic: ' + err.message, 'err'); }
+        }
+      });
+    } else {
+      btnMic.disabled = true;
+      setStatus('Browser tidak mendukung SpeechRecognition. Gunakan Google Chrome.', 'err');
+    }
+  </script>
+</body>
+</html>
