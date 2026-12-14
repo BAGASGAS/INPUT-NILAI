@@ -1,4 +1,41 @@
-<script>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aplikasi Input Nilai Suara</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: #f1f5f9; color: #0f172a; }
+    .app { max-width: 480px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    button {
+      width: 100%; padding: 16px; font-size: 17px; font-weight: 700;
+      border: none; border-radius: 12px; background: #2563eb; color: #fff; cursor: pointer;
+    }
+    button.listening { background: #dc2626; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .box { margin-top: 14px; padding: 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0; min-height: 64px; }
+    .status { margin-top: 12px; padding: 12px; border-radius: 10px; font-size: 14px; background: #e2e8f0; }
+    .ok { background: #dcfce7; color: #166534; }
+    .err { background: #fee2e2; color: #991b1b; }
+    .hint { margin-top: 14px; font-size: 13px; color: #475569; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Input Nilai Suara ke Spreadsheet</h1>
+    <button id="btnMic" type="button">Mulai Bicara</button>
+
+    <div class="box" id="transcript">Belum ada suara terdeteksi...</div>
+    <div class="status" id="status">Siap. Tekan tombol lalu ucapkan contoh: "Kelas 1 100 98 78 99 89".</div>
+
+    <div class="hint">
+      <b>Tips:</b> Sebutkan <i>Kelas [1-10]</i> diikuti angka nilai dengan jeda singkat antar angka.
+    </div>
+  </div>
+
+  <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxEbTSOx9YhUAl9Oy5ixtfJssKnpef6LhEDu-_vhgKbUNcbLYGAbLjshhVJgRZjxgMI/exec';
     const NILAI_MAX = 100;
 
@@ -38,8 +75,6 @@
       statusEl.textContent = msg;
     }
 
-    // Memecah angka panjang (> 100) menjadi nilai 0..100
-    // Contoh: 19877 -> [100, 98, 77] atau 7190 -> [71, 90]
     function pecahNilaiKeBatas100(num) {
       if (isNaN(num) || num < 0) return [];
       if (num <= NILAI_MAX) return [num];
@@ -49,14 +84,12 @@
       let idx = 0;
 
       while (idx < str.length) {
-        // Cek awalan "100"
         if (str.slice(idx, idx + 3) === '100') {
           hasil.push(100);
           idx += 3;
           continue;
         }
 
-        // Coba ambil 2 digit (misal 98, 71, 90)
         if (idx + 1 < str.length) {
           const duaDigit = Number(str.slice(idx, idx + 2));
           if (duaDigit <= NILAI_MAX) {
@@ -66,7 +99,6 @@
           }
         }
 
-        // Ambil 1 digit (0..9)
         const satuDigit = Number(str.slice(idx, idx + 1));
         hasil.push(satuDigit);
         idx += 1;
@@ -80,7 +112,6 @@
       for (const item of rawList) {
         const n = Number(item);
         if (isNaN(n)) continue;
-        // Jika desimal seperti 87.5 dan <= 100, pertahankan
         if (!Number.isInteger(n) && n >= 0 && n <= NILAI_MAX) {
           out.push(n);
         } else {
@@ -291,3 +322,5 @@
       setStatus('Browser tidak mendukung SpeechRecognition. Gunakan Google Chrome.', 'err');
     }
   </script>
+</body>
+</html>
