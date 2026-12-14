@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GRADE VOICE • Nilai Terdeteksi</title>
+  <title>SayGrade App • Nilai Terdeteksi</title>
   <style>
     * {
       box-sizing: border-box;
@@ -24,12 +24,12 @@
       position: relative;
       width: 100%;
       min-height: 100dvh;
-      padding: 12px 12px 16px;
+      padding: 10px 12px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       background:
         radial-gradient(circle at 50% 42%, rgba(30, 108, 76, 0.42), rgba(7, 29, 20, 0.96) 76%),
         repeating-linear-gradient(
@@ -49,11 +49,11 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      opacity: 0.38;
+      opacity: 0.36;
       z-index: 0;
     }
 
-    /* ================= PAPAN + TOMBOL INPUT DEKAT ================= */
+    /* ================= JUDUL ATAS + PAPAN + INPUT ================= */
     .top-board-group {
       position: relative;
       z-index: 1;
@@ -62,12 +62,23 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+    }
+
+    .app-brand-header {
+      margin: 0;
+      font-size: clamp(22px, 6vw, 28px);
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 1px;
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.7);
     }
 
     .board-wrapper {
       width: 100%;
-      padding: 10px 9px 10px;
+      padding: 9px 9px 9px;
       border-radius: 6px;
       background:
         radial-gradient(circle at 30% 25%, rgba(74, 124, 89, 0.35), rgba(22, 48, 34, 0.94) 78%),
@@ -83,13 +94,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       padding: 0 3px;
     }
 
     .board-title {
       margin: 0;
-      font-size: clamp(15.5px, 4.2vw, 19px);
+      font-size: clamp(15px, 4vw, 18.5px);
       font-weight: 900;
       font-style: italic;
       letter-spacing: 0.8px;
@@ -114,7 +125,7 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-template-rows: repeat(10, auto);
       grid-auto-flow: column;
-      gap: 3px 5px;
+      gap: 2.5px 5px;
       width: 100%;
     }
 
@@ -123,7 +134,7 @@
       align-items: center;
       gap: 3px;
       min-width: 0;
-      padding: 2.5px 4px;
+      padding: 2px 4px;
       border-radius: 5px;
       background: rgba(9, 24, 17, 0.38);
       border: 1px solid transparent;
@@ -153,13 +164,13 @@
     }
 
     .slot-val {
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 900;
       color: #fde047;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      min-height: 16px;
+      min-height: 15px;
       flex: 1;
     }
 
@@ -177,7 +188,7 @@
     }
 
     .board-subinfo {
-      margin-top: 7px;
+      margin-top: 6px;
       padding: 0 3px;
       display: flex;
       align-items: center;
@@ -200,13 +211,13 @@
 
     .btn-glossy-input {
       position: relative;
-      width: 184px;
-      height: 40px;
+      width: 180px;
+      height: 38px;
       border-radius: 999px;
       border: 2px solid #14532d;
       background: linear-gradient(180deg, #4ade80 0%, #22c55e 48%, #15803d 100%);
       color: #ffffff;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 900;
       font-style: italic;
       letter-spacing: 1.4px;
@@ -249,12 +260,12 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .mic-pink-btn {
-      width: 84px;
-      height: 84px;
+      width: 78px;
+      height: 78px;
       border-radius: 50%;
       border: none;
       background: #f45b7a;
@@ -285,8 +296,8 @@
     }
 
     .mic-pink-btn svg {
-      width: 38px;
-      height: 38px;
+      width: 35px;
+      height: 35px;
       fill: currentColor;
     }
 
@@ -298,7 +309,7 @@
       font-weight: 700;
       color: #e2e8f0;
       background: rgba(7, 25, 18, 0.78);
-      padding: 4px 10px;
+      padding: 3px 10px;
       border-radius: 999px;
     }
 
@@ -314,7 +325,7 @@
       padding: 4px 10px;
       border-radius: 8px;
       background: rgba(7, 25, 18, 0.82);
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 600;
       color: #e2e8f0;
       text-align: center;
@@ -377,9 +388,11 @@
     </svg>
 
     <div class="top-board-group">
+      <h1 class="app-brand-header">SayGrade App</h1>
+
       <section class="board-wrapper" aria-label="Nilai Terdeteksi">
         <div class="board-header">
-          <h1 class="board-title">NILAI TERDETEKSI</h1>
+          <h2 class="board-title">NILAI TERDETEKSI</h2>
           <select id="selKelas" class="kelas-select" aria-label="Pilih Kelas">
             <option value="1">KELAS 1</option>
             <option value="2">KELAS 2</option>
