@@ -310,7 +310,7 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 10px;
       font-size: 10.5px;
       font-weight: 700;
       color: #e2e8f0;
@@ -443,10 +443,6 @@
           <input id="chkModeLanjut" type="checkbox" />
           <span>Mode Lanjut</span>
         </label>
-        <label for="chkModeContinuous">
-          <input id="chkModeContinuous" type="checkbox" />
-          <span>Continuous</span>
-        </label>
         <label for="chkSuaraBalik">
           <input id="chkSuaraBalik" type="checkbox" checked />
           <span>Suara</span>
@@ -459,7 +455,7 @@
   </main>
 
   <script>
-    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyYCwincqIvWl4SqD_vgo5t8yuWsDOVIJFQB3l9Gc9nAKRWSzu_NqiYwvlsHmY7TYg/exec';
+    const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxEbTSOx9YhUAl9Oy5ixtfJssKnpef6LhEDu-_vhgKbUNcbLYGAbLjshhVJgRZjxgMI/exec';
     const NILAI_MIN = 80;
     const NILAI_MAX = 100;
     const MAX_SLOTS = 40;
@@ -474,7 +470,6 @@
     const btnMic = document.getElementById('btnMic');
     const micStateText = document.getElementById('micStateText');
     const chkModeLanjut = document.getElementById('chkModeLanjut');
-    const chkModeContinuous = document.getElementById('chkModeContinuous');
     const chkSuaraBalik = document.getElementById('chkSuaraBalik');
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -484,7 +479,6 @@
       'lima': 5, 'enam': 6, 'tujuh': 7, 'delapan': 8, 'sembilan': 9
     };
 
-    // Penyimpanan terpisah per kelas (1..10) agar tidak hilang saat pindah dropdown
     const dataPerKelas = {};
     for (let k = 1; k <= MAX_CLASSES; k++) {
       dataPerKelas[k] = Array(MAX_SLOTS).fill('');
@@ -494,8 +488,6 @@
     let rec = null;
     let isListening = false;
     let isSending = false;
-    let manualStop = false;
-    let restartTimer = null;
 
     function getKelasAktif() {
       return Number(selKelas.value) || 1;
@@ -537,10 +529,10 @@
       isListening = listening;
       if (listening) {
         btnMic.classList.add('listening');
-        micStateText.textContent = chkModeContinuous.checked ? 'Continuous...' : 'Mendengarkan...';
+        micStateText.textContent = 'Mendengarkan...';
       } else {
         btnMic.classList.remove('listening');
-        micStateText.textContent = chkModeContinuous.checked ? 'Mode Auto' : 'Siap Rekam';
+        micStateText.textContent = 'Siap Rekam';
       }
     }
 
@@ -789,46 +781,11 @@
       renderGrid();
     }
 
-    function mulaiRekamAman() {
-      if (!rec || isSending) return;
-      manualStop = false;
-      clearTimeout(restartTimer);
-      try {
-        rec.start();
-      } catch (err) {
-        if (String(err.message || err).toLowerCase().indexOf('already started') !== -1) {
-          try { rec.stop(); } catch (_) {}
-          restartTimer = setTimeout(() => {
-            if (!manualStop && !isSending) {
-              try { rec.start(); } catch (e2) {
-                setMicUI(false);
-                setStatus('Gagal memulai ulang mic: ' + e2.message, 'err');
-              }
-            }
-          }, 260);
-        } else {
-          setMicUI(false);
-          setStatus('Gagal memulai mic: ' + err.message, 'err');
-        }
-      }
-    }
-
     selKelas.addEventListener('change', () => {
       editingSlot = null;
       renderGrid();
       const terisi = getSlotsAktif().filter(v => v !== '').length;
       setStatus(`Pindah ke <b>KELAS ${getKelasAktif()}</b> (${terisi} nilai tersimpan).`);
-    });
-
-    chkModeContinuous.addEventListener('change', () => {
-      if (!chkModeContinuous.checked) {
-        manualStop = true;
-        clearTimeout(restartTimer);
-        if (isListening && rec) {
-          try { rec.stop(); } catch (_) {}
-        }
-      }
-      setMicUI(isListening);
     });
 
     btnResetBoard.addEventListener('click', () => {
@@ -849,8 +806,6 @@
         return;
       }
 
-      manualStop = true;
-      clearTimeout(restartTimer);
       if (isListening && rec) {
         try { rec.stop(); } catch (_) {}
       }
@@ -917,11 +872,8 @@
       rec.onerror = (e) => {
         setMicUI(false);
         if (e.error === 'no-speech') {
-          if (!chkModeContinuous.checked) {
-            setStatus('Tidak ada suara terdeteksi. Ketuk mic lalu langsung ucapkan nilai.');
-          }
+          setStatus('Tidak ada suara terdeteksi. Ketuk mic lalu langsung ucapkan nilai.');
         } else if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-          manualStop = true;
           setStatus('Izin mikrofon ditolak browser.', 'err');
         } else {
           setStatus('Error mikrofon: ' + e.error, 'err');
@@ -930,24 +882,32 @@
 
       rec.onend = () => {
         setMicUI(false);
-        if (chkModeContinuous.checked && !manualStop && !isSending) {
-          restartTimer = setTimeout(() => {
-            mulaiRekamAman();
-          }, 300);
-        }
       };
 
       btnMic.addEventListener('click', () => {
         if (!rec || isSending) return;
-        if (isListening || (chkModeContinuous.checked && !manualStop)) {
-          manualStop = true;
-          clearTimeout(restartTimer);
+        if (isListening) {
           try { rec.stop(); } catch (_) {}
           setMicUI(false);
           setStatus('Rekaman dihentikan.');
           return;
         }
-        mulaiRekamAman();
+        try {
+          rec.start();
+        } catch (err) {
+          if (String(err.message || err).toLowerCase().indexOf('already started') !== -1) {
+            try { rec.stop(); } catch (_) {}
+            setTimeout(() => {
+              try { rec.start(); } catch (e2) {
+                setMicUI(false);
+                setStatus('Gagal memulai ulang mic: ' + e2.message, 'err');
+              }
+            }, 250);
+          } else {
+            setMicUI(false);
+            setStatus('Gagal memulai mic: ' + err.message, 'err');
+          }
+        }
       });
     } else {
       btnMic.disabled = true;
