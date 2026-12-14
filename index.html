@@ -14,7 +14,7 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      min-height: 100vh;
+      min-height: 100dvh;
       overflow-x: hidden;
       background: #071912;
       color: #f8fafc;
@@ -23,13 +23,13 @@
     .chalkboard-screen {
       position: relative;
       width: 100%;
-      min-height: 100vh;
-      padding: 14px 12px 20px;
+      min-height: 100dvh;
+      padding: 12px 12px 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      justify-content: space-evenly;
+      gap: 8px;
       background:
         radial-gradient(circle at 50% 42%, rgba(30, 108, 76, 0.42), rgba(7, 29, 20, 0.96) 76%),
         repeating-linear-gradient(
@@ -49,7 +49,7 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      opacity: 0.42;
+      opacity: 0.38;
       z-index: 0;
     }
 
@@ -59,16 +59,15 @@
       z-index: 1;
       width: 100%;
       max-width: 460px;
-      margin-top: 44px;
-      padding: 12px 10px 14px;
+      padding: 10px 9px 10px;
       border-radius: 6px;
       background:
-        radial-gradient(circle at 30% 25%, rgba(74, 124, 89, 0.35), rgba(22, 48, 34, 0.92) 78%),
+        radial-gradient(circle at 30% 25%, rgba(74, 124, 89, 0.35), rgba(22, 48, 34, 0.94) 78%),
         linear-gradient(180deg, #274936 0%, #183224 100%);
       border: 2px solid rgba(187, 247, 208, 0.22);
       box-shadow:
-        inset 0 0 24px rgba(0, 0, 0, 0.55),
-        0 12px 28px rgba(0, 0, 0, 0.55);
+        inset 0 0 22px rgba(0, 0, 0, 0.55),
+        0 10px 24px rgba(0, 0, 0, 0.5);
     }
 
     .board-header {
@@ -76,16 +75,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
-      padding: 0 4px;
+      margin-bottom: 8px;
+      padding: 0 3px;
     }
 
     .board-title {
       margin: 0;
-      font-size: clamp(16px, 4.4vw, 20px);
+      font-size: clamp(15.5px, 4.2vw, 19px);
       font-weight: 900;
       font-style: italic;
-      letter-spacing: 1px;
+      letter-spacing: 0.8px;
       text-transform: uppercase;
       color: #ffffff;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
@@ -95,20 +94,19 @@
       padding: 4px 8px;
       border-radius: 6px;
       border: 1px solid rgba(255, 255, 255, 0.35);
-      background: rgba(11, 34, 24, 0.9);
+      background: rgba(11, 34, 24, 0.92);
       color: #fde68a;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    /* 4 Kolom x 10 Baris (1-10, 11-20, 21-30, 31-40) */
     .grid-40 {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-template-rows: repeat(10, auto);
       grid-auto-flow: column;
-      gap: 4px 6px;
+      gap: 3px 5px;
       width: 100%;
     }
 
@@ -117,9 +115,9 @@
       align-items: center;
       gap: 3px;
       min-width: 0;
-      padding: 3px 4px;
+      padding: 2.5px 4px;
       border-radius: 5px;
-      background: rgba(9, 24, 17, 0.36);
+      background: rgba(9, 24, 17, 0.38);
       border: 1px solid transparent;
       cursor: pointer;
       transition: background 0.12s ease, border-color 0.12s ease;
@@ -131,29 +129,29 @@
     }
 
     .slot.filled {
-      background: rgba(16, 185, 129, 0.16);
-      border-color: rgba(110, 231, 183, 0.28);
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(110, 231, 183, 0.3);
     }
 
     .slot-no {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       font-style: italic;
       color: #e2e8f0;
-      min-width: 21px;
+      min-width: 20px;
       text-align: right;
       user-select: none;
       flex-shrink: 0;
     }
 
     .slot-val {
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 900;
       color: #fde047;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      min-height: 17px;
+      min-height: 16px;
       flex: 1;
     }
 
@@ -165,19 +163,19 @@
       border-radius: 4px;
       background: #071912;
       color: #ffffff;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 800;
       outline: none;
     }
 
     .board-subinfo {
-      margin-top: 8px;
-      padding: 0 4px;
+      margin-top: 7px;
+      padding: 0 3px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 11px;
+      font-size: 10.5px;
       color: #cbd5e1;
     }
 
@@ -185,14 +183,14 @@
       padding: 2px 8px;
       border-radius: 5px;
       border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.48);
       color: #fecdd3;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* ================= TOMBOL HIJAU INPUT ================= */
+    /* ================= TOMBOL HIJAU INPUT & STATUS ================= */
     .input-btn-wrap {
       position: relative;
       z-index: 1;
@@ -206,21 +204,21 @@
 
     .btn-glossy-input {
       position: relative;
-      width: 195px;
-      height: 44px;
+      width: 184px;
+      height: 40px;
       border-radius: 999px;
       border: 2px solid #14532d;
       background: linear-gradient(180deg, #4ade80 0%, #22c55e 48%, #15803d 100%);
       color: #ffffff;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
       font-style: italic;
-      letter-spacing: 1.5px;
+      letter-spacing: 1.4px;
       text-transform: uppercase;
       text-shadow: 0 2px 3px rgba(0, 0, 0, 0.45);
       box-shadow:
         inset 0 3px 4px rgba(255, 255, 255, 0.55),
-        0 6px 16px rgba(0, 0, 0, 0.5);
+        0 6px 14px rgba(0, 0, 0, 0.5);
       cursor: pointer;
       transition: transform 0.12s ease, filter 0.15s ease;
     }
@@ -228,10 +226,10 @@
     .btn-glossy-input::after {
       content: '';
       position: absolute;
-      top: 4px;
-      left: 16px;
-      right: 16px;
-      height: 11px;
+      top: 3px;
+      left: 15px;
+      right: 15px;
+      height: 10px;
       border-radius: 999px;
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.05));
       pointer-events: none;
@@ -250,8 +248,8 @@
       min-height: 18px;
       padding: 4px 10px;
       border-radius: 8px;
-      background: rgba(7, 25, 18, 0.78);
-      font-size: 12px;
+      background: rgba(7, 25, 18, 0.8);
+      font-size: 11.5px;
       font-weight: 600;
       color: #e2e8f0;
       text-align: center;
@@ -277,12 +275,11 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      margin-bottom: 4px;
     }
 
     .mic-pink-btn {
-      width: 92px;
-      height: 92px;
+      width: 84px;
+      height: 84px;
       border-radius: 50%;
       border: none;
       background: #f45b7a;
@@ -291,7 +288,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
       transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
 
@@ -302,19 +299,19 @@
     .mic-pink-btn.listening {
       background: #e11d48;
       box-shadow:
-        0 0 0 10px rgba(244, 91, 122, 0.32),
-        0 10px 28px rgba(225, 29, 72, 0.7);
+        0 0 0 9px rgba(244, 91, 122, 0.32),
+        0 8px 24px rgba(225, 29, 72, 0.7);
       animation: pulsePink 1.4s infinite;
     }
 
     @keyframes pulsePink {
       0%, 100% { box-shadow: 0 0 0 0 rgba(244, 91, 122, 0.55); }
-      50% { box-shadow: 0 0 0 12px rgba(244, 91, 122, 0); }
+      50% { box-shadow: 0 0 0 10px rgba(244, 91, 122, 0); }
     }
 
     .mic-pink-btn svg {
-      width: 42px;
-      height: 42px;
+      width: 38px;
+      height: 38px;
       fill: currentColor;
     }
 
@@ -322,10 +319,10 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       color: #e2e8f0;
-      background: rgba(7, 25, 18, 0.72);
+      background: rgba(7, 25, 18, 0.78);
       padding: 4px 10px;
       border-radius: 999px;
     }
@@ -340,7 +337,6 @@
 </head>
 <body>
   <main class="chalkboard-screen">
-    <!-- Sketsa Rumus & Geometri Papan Tulis -->
     <svg class="math-bg" viewBox="0 0 400 780" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <g stroke="#e2e8f0" fill="none" stroke-width="1.5">
         <circle cx="72" cy="82" r="44" />
@@ -354,7 +350,6 @@
         <ellipse cx="330" cy="138" rx="38" ry="11" />
         <line x1="330" y1="42" x2="330" y2="138" stroke-dasharray="5 5" />
 
-        <!-- Kubus & Bola Bawah -->
         <rect x="28" y="510" width="78" height="62" />
         <polyline points="28,510 54,488 132,488 106,510" />
         <line x1="132" y1="488" x2="132" y2="550" />
@@ -383,7 +378,6 @@
       </g>
     </svg>
 
-    <!-- Papan Nilai Terdeteksi (1 - 40) -->
     <section class="board-wrapper" aria-label="Nilai Terdeteksi">
       <div class="board-header">
         <h1 class="board-title">NILAI TERDETEKSI</h1>
@@ -409,7 +403,6 @@
       </div>
     </section>
 
-    <!-- Tombol Hijau INPUT -->
     <div class="input-btn-wrap">
       <button id="btnInputSheet" class="btn-glossy-input" type="button">INPUT</button>
       <div id="statusLine" class="status-line">
@@ -417,7 +410,6 @@
       </div>
     </div>
 
-    <!-- Tombol Mic Merah Muda -->
     <footer class="mic-footer">
       <button id="btnMic" class="mic-pink-btn" type="button" aria-label="Mulai Bicara">
         <svg viewBox="0 0 24 24">
