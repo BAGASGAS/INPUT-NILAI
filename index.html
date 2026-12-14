@@ -31,7 +31,7 @@
     <div class="status" id="status">Siap. Tekan tombol lalu ucapkan contoh: "Kelas 1 100 98 78 99 89".</div>
 
     <div class="hint">
-      <b>Tips:</b> Sebutkan <i>Kelas [1-10]</i> diikuti angka nilai dengan jeda singkat antar angka.
+      <b>Tips:</b> Sebutkan <i>Kelas [1-10]</i> diikuti angka nilai dengan jeda singkat antar angka (maksimal 100).
     </div>
   </div>
 
@@ -89,7 +89,6 @@
           idx += 3;
           continue;
         }
-
         if (idx + 1 < str.length) {
           const duaDigit = Number(str.slice(idx, idx + 2));
           if (duaDigit <= NILAI_MAX) {
@@ -98,12 +97,10 @@
             continue;
           }
         }
-
         const satuDigit = Number(str.slice(idx, idx + 1));
         hasil.push(satuDigit);
         idx += 1;
       }
-
       return hasil;
     }
 
@@ -132,11 +129,7 @@
       const kelas = /^\d+$/.test(rawK) ? parseInt(rawK, 10) : mapKelas[rawK];
 
       const sisa = bersih.slice(matchKelas.index + matchKelas[0].length);
-      const tokens = sisa
-        .replace(/[,.;]+/g, ' ')
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean);
+      const tokens = sisa.replace(/[,.;]+/g, ' ').trim().split(/\s+/).filter(Boolean);
 
       const mentah = [];
       let i = 0;
@@ -149,84 +142,47 @@
           i++;
           continue;
         }
-
         if (t === 'seratus') {
           mentah.push(100);
           i++;
           continue;
         }
-
         if (mapSatuan.hasOwnProperty(t) && tokens[i + 1] === 'ratus') {
           let total = mapSatuan[t] * 100;
           i += 2;
-          if (tokens[i] === 'sepuluh') {
-            total += 10;
-            i++;
-          } else if (tokens[i] === 'sebelas') {
-            total += 11;
-            i++;
-          } else if (mapSatuan.hasOwnProperty(tokens[i]) && tokens[i + 1] === 'belas') {
-            total += 10 + mapSatuan[tokens[i]];
-            i += 2;
+          if (tokens[i] === 'sepuluh') { total += 10; i++; }
+          else if (tokens[i] === 'sebelas') { total += 11; i++; }
+          else if (mapSatuan.hasOwnProperty(tokens[i]) && tokens[i + 1] === 'belas') {
+            total += 10 + mapSatuan[tokens[i]]; i += 2;
           } else if (mapSatuan.hasOwnProperty(tokens[i]) && tokens[i + 1] === 'puluh') {
-            total += mapSatuan[tokens[i]] * 10;
-            i += 2;
-            if (mapSatuan.hasOwnProperty(tokens[i])) {
-              total += mapSatuan[tokens[i]];
-              i++;
-            }
+            total += mapSatuan[tokens[i]] * 10; i += 2;
+            if (mapSatuan.hasOwnProperty(tokens[i])) { total += mapSatuan[tokens[i]]; i++; }
           } else if (mapSatuan.hasOwnProperty(tokens[i])) {
-            total += mapSatuan[tokens[i]];
-            i++;
+            total += mapSatuan[tokens[i]]; i++;
           }
           mentah.push(total);
           continue;
         }
-
-        if (t === 'sepuluh') {
-          mentah.push(10);
-          i++;
-          continue;
-        }
-
-        if (t === 'sebelas') {
-          mentah.push(11);
-          i++;
-          continue;
-        }
-
+        if (t === 'sepuluh') { mentah.push(10); i++; continue; }
+        if (t === 'sebelas') { mentah.push(11); i++; continue; }
         if (mapSatuan.hasOwnProperty(t) && tokens[i + 1] === 'belas') {
-          mentah.push(10 + mapSatuan[t]);
-          i += 2;
-          continue;
+          mentah.push(10 + mapSatuan[t]); i += 2; continue;
         }
-
         if (mapSatuan.hasOwnProperty(t) && tokens[i + 1] === 'puluh') {
-          let total = mapSatuan[t] * 10;
-          i += 2;
-          if (mapSatuan.hasOwnProperty(tokens[i])) {
-            total += mapSatuan[tokens[i]];
-            i++;
-          }
-          mentah.push(total);
-          continue;
+          let total = mapSatuan[t] * 10; i += 2;
+          if (mapSatuan.hasOwnProperty(tokens[i])) { total += mapSatuan[tokens[i]]; i++; }
+          mentah.push(total); continue;
         }
-
         if (mapSatuan.hasOwnProperty(t)) {
-          mentah.push(mapSatuan[t]);
-          i++;
-          continue;
+          mentah.push(mapSatuan[t]); i++; continue;
         }
-
         i++;
       }
 
       const nilai = normalisasiDaftarNilai(mentah);
-
       if (nilai.length === 0) {
         return { error: `Kelas ${kelas} terdeteksi, namun tidak ada nilai angka yang terbaca.` };
       }
-
       return { kelas, nilai };
     }
 
@@ -234,7 +190,7 @@
       if (isSending) return;
       isSending = true;
       btnMic.disabled = true;
-      setStatus(`Mengirim ${payload.nilai.length} nilai (max ${NILAI_MAX}) ke KELAS ${payload.kelas}...`);
+      setStatus(`Mengirim ${payload.nilai.length} nilai ke KELAS ${payload.kelas}...`);
 
       try {
         await fetch(WEB_APP_URL, {
@@ -293,13 +249,11 @@
 
       btnMic.addEventListener('click', () => {
         if (!rec || isSending) return;
-
         if (isListening) {
           try { rec.stop(); } catch (_) {}
           setTombol(false);
           return;
         }
-
         try {
           rec.start();
         } catch (err) {
