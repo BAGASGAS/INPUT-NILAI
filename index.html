@@ -3,45 +3,254 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Input Nilai Suara (80–100)</title>
+  <title>GRADE VOICE • GV</title>
   <style>
     * {
       box-sizing: border-box;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
+      min-height: 100vh;
       overflow-x: hidden;
-      background: #0b1120;
+      background: #071912;
       color: #f8fafc;
     }
 
-    body {
+    .screen {
+      display: none;
+      width: 100%;
       min-height: 100vh;
-      padding: 16px 12px;
+    }
+
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ================= HALAMAN 1: GRADE VOICE ================= */
+    .chalkboard {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 100vh;
+      padding: 24px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(26, 94, 67, 0.45), rgba(7, 29, 20, 0.94) 72%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        #0b2b1e;
+      border: 8px solid #3b2314;
+      overflow: hidden;
+    }
+
+    .math-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.28;
+      z-index: 0;
+    }
+
+    .brand-top {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .brand-title {
+      font-size: clamp(32px, 8vw, 44px);
+      font-weight: 800;
+      line-height: 1.02;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #f8fafc;
+      text-shadow: 0 3px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    .gv-emblem {
+      position: relative;
+      z-index: 1;
+      width: 190px;
+      height: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px auto;
+    }
+
+    .gv-emblem svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .gv-text {
+      position: relative;
+      font-size: 46px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 3px;
+      color: #ffffff;
+      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
+    }
+
+    .wave-card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      background: rgba(5, 12, 20, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+    }
+
+    #waveCanvas {
+      display: block;
+      width: 100%;
+      height: 76px;
+    }
+
+    .live-text {
+      margin-top: 6px;
+      font-size: 12.5px;
+      color: #bae6fd;
+      text-align: center;
+      min-height: 18px;
+      word-break: break-word;
+    }
+
+    .mic-area {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mic-btn {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 2px solid rgba(125, 211, 252, 0.65);
+      background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8 70%, #0f172a 100%);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 0 0 8px rgba(37, 99, 235, 0.22),
+        0 0 28px rgba(56, 189, 248, 0.55);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+    }
+
+    .mic-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mic-btn.listening {
+      background: radial-gradient(circle at 35% 30%, #fb7185, #e11d48 72%, #4c0519 100%);
+      border-color: rgba(254, 205, 211, 0.85);
+      box-shadow:
+        0 0 0 10px rgba(244, 63, 94, 0.28),
+        0 0 34px rgba(244, 63, 94, 0.75);
+    }
+
+    .mic-btn svg {
+      width: 38px;
+      height: 38px;
+      fill: currentColor;
+    }
+
+    .mic-caption {
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .mini-controls {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+
+    .mini-controls label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .btn-ghost {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ================= HALAMAN 2: PREVIEW & EDIT ================= */
+    .preview-page {
+      flex: 1;
+      width: 100%;
+      padding: 18px 14px 28px;
       display: flex;
       align-items: flex-start;
       justify-content: center;
       background:
-        radial-gradient(circle at 15% 5%, rgba(16, 185, 129, 0.14), transparent 45%),
+        radial-gradient(circle at 20% 8%, rgba(16, 185, 129, 0.15), transparent 45%),
         #0b1120;
     }
 
-    .app {
+    .card {
       width: 100%;
       max-width: 480px;
       min-width: 0;
       background: #0f172a;
-      border: 1px solid rgba(148, 163, 184, 0.16);
+      border: 1px solid rgba(148, 163, 184, 0.18);
       border-radius: 18px;
       padding: 16px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
     }
 
-    .top-bar {
+    .page-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -49,75 +258,30 @@
       margin-bottom: 12px;
     }
 
-    h1 {
+    .page-title {
       margin: 0;
       font-size: 18px;
       font-weight: 800;
-      letter-spacing: -0.01em;
     }
 
-    .range-pill {
-      font-size: 11px;
+    .btn-back {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 999px;
-      background: rgba(16, 185, 129, 0.14);
-      color: #6ee7b7;
-      border: 1px solid rgba(16, 185, 129, 0.3);
+      cursor: pointer;
       white-space: nowrap;
     }
 
-    .btn-mic {
-      width: 100%;
-      padding: 14px 16px;
-      border: none;
-      border-radius: 12px;
-      background: #10b981;
-      color: #05130d;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .btn-mic.listening {
-      background: #f43f5e;
-      color: #ffffff;
-    }
-
-    .btn-mic:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .opt-row {
-      margin-top: 10px;
-      padding: 8px 12px;
-      border-radius: 10px;
-      background: #1e293b;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: #cbd5e1;
-    }
-
-    .opt-row input {
-      accent-color: #10b981;
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
-    }
-
     .box {
-      margin-top: 12px;
-      padding: 12px;
+      padding: 11px 12px;
       border-radius: 12px;
       background: #1e293b;
       border: 1px solid rgba(148, 163, 184, 0.14);
+      margin-bottom: 12px;
       min-width: 0;
     }
 
@@ -127,50 +291,36 @@
       text-transform: uppercase;
       letter-spacing: 0.05em;
       color: #94a3b8;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
-    .transcript {
-      font-size: 14px;
+    .transcript-out {
+      font-size: 13.5px;
       line-height: 1.45;
-      color: #f1f5f9;
+      color: #e2e8f0;
       word-break: break-word;
-      max-height: 88px;
+      max-height: 76px;
       overflow-y: auto;
     }
 
-    .preview {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: #131c31;
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      display: none;
-      min-width: 0;
-    }
-
-    .preview.active {
-      display: block;
-    }
-
-    .preview-head {
+    .kelas-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 10px;
     }
 
-    .preview-title {
-      font-size: 12px;
+    .kelas-label {
+      font-size: 13px;
       font-weight: 700;
       color: #7dd3fc;
     }
 
     select.kelas-sel {
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
       background: #0f172a;
       color: #f8fafc;
       font-size: 13px;
@@ -181,17 +331,16 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      max-height: 112px;
+      max-height: 114px;
       overflow-y: auto;
-      padding-right: 2px;
       margin-bottom: 10px;
     }
 
     .chip {
-      padding: 4px 9px;
-      border-radius: 7px;
+      padding: 4px 10px;
+      border-radius: 8px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       background: #0f172a;
       color: #fde68a;
       border: 1px solid rgba(245, 158, 11, 0.35);
@@ -203,7 +352,7 @@
       gap: 8px;
       width: 100%;
       min-width: 0;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .edit-bar input {
@@ -212,7 +361,7 @@
       width: 100%;
       padding: 9px 10px;
       border-radius: 9px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      border: 1px solid rgba(148, 163, 184, 0.28);
       background: #0b1120;
       color: #f8fafc;
       font-size: 13px;
@@ -245,11 +394,11 @@
     .btn-send {
       flex: 1;
       min-width: 0;
-      padding: 11px 14px;
+      padding: 12px 14px;
       border: none;
-      border-radius: 10px;
-      background: #0ea5e9;
-      color: #ffffff;
+      border-radius: 11px;
+      background: #10b981;
+      color: #05130d;
       font-size: 14px;
       font-weight: 800;
       cursor: pointer;
@@ -260,11 +409,11 @@
       cursor: not-allowed;
     }
 
-    .btn-cancel {
+    .btn-again {
       flex: 0 0 auto;
-      padding: 11px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 12px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
       background: transparent;
       color: #cbd5e1;
       font-size: 13px;
@@ -284,90 +433,155 @@
     }
 
     .status.ok {
-      background: rgba(16, 185, 129, 0.15);
+      background: rgba(16, 185, 129, 0.16);
       color: #a7f3d0;
       border: 1px solid rgba(16, 185, 129, 0.35);
     }
 
     .status.err {
-      background: rgba(244, 63, 94, 0.15);
+      background: rgba(244, 63, 94, 0.16);
       color: #fecdd3;
       border: 1px solid rgba(244, 63, 94, 0.35);
     }
   </style>
 </head>
 <body>
-  <div class="app">
-    <div class="top-bar">
-      <h1>Input Nilai Suara</h1>
-      <span class="range-pill">Nilai 80–100</span>
-    </div>
+  <!-- ================= HALAMAN 1: REKAM SUARA ================= -->
+  <section id="page1" class="screen active">
+    <div class="chalkboard">
+      <svg class="math-bg" viewBox="0 0 400 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g stroke="#d1fae5" fill="none" stroke-width="1.3">
+          <circle cx="72" cy="95" r="42" />
+          <ellipse cx="72" cy="95" rx="42" ry="15" />
+          <line x1="72" y1="53" x2="72" y2="137" />
+          <line x1="165" y1="125" x2="255" y2="45" />
+          <line x1="165" y1="125" x2="255" y2="125" />
+          <path d="M 225 125 A 30 30 0 0 0 215 80" />
+          <rect x="295" y="55" width="68" height="95" rx="4" />
+          <ellipse cx="329" cy="55" rx="34" ry="10" />
+          <ellipse cx="329" cy="150" rx="34" ry="10" />
+          <rect x="38" y="465" width="76" height="58" />
+          <polyline points="38,465 62,445 138,445 114,465" />
+          <line x1="138" y1="445" x2="138" y2="503" />
+          <line x1="114" y1="523" x2="138" y2="503" />
+          <polyline points="35,650 85,595 135,650" />
+          <line x1="250" y1="670" x2="365" y2="575" />
+        </g>
+        <g fill="#d1fae5" font-size="14" font-family="Georgia, serif">
+          <text x="24" y="42">y = f(x)</text>
+          <text x="160" y="38">sin α = b / c</text>
+          <text x="285" y="38">V = πr²h</text>
+          <text x="28" y="610">a² + b² = c²</text>
+          <text x="245" y="690">lim (x → 0)</text>
+        </g>
+      </svg>
 
-    <button id="btnMic" class="btn-mic" type="button">
-      <span id="micIcon">🎙️</span>
-      <span id="btnText">Mulai Bicara</span>
-    </button>
-
-    <label class="opt-row" for="chkSuaraBalik">
-      <input id="chkSuaraBalik" type="checkbox" checked />
-      <span>Bacakan ulang nilai hasil deteksi</span>
-    </label>
-
-    <div class="box">
-      <div class="box-label">Transkrip Suara</div>
-      <div id="transcript" class="transcript">Belum ada suara terdeteksi...</div>
-    </div>
-
-    <div id="previewBox" class="preview">
-      <div class="preview-head">
-        <span class="preview-title">Preview &amp; Edit Nilai</span>
-        <select id="selKelas" class="kelas-sel" aria-label="Pilih Kelas">
-          <option value="1">KELAS 1</option>
-          <option value="2">KELAS 2</option>
-          <option value="3">KELAS 3</option>
-          <option value="4">KELAS 4</option>
-          <option value="5">KELAS 5</option>
-          <option value="6">KELAS 6</option>
-          <option value="7">KELAS 7</option>
-          <option value="8">KELAS 8</option>
-          <option value="9">KELAS 9</option>
-          <option value="10">KELAS 10</option>
-        </select>
+      <div class="brand-top">
+        <div class="brand-title">GRADE<br/>VOICE</div>
       </div>
 
-      <div id="chips" class="chips"></div>
-
-      <div class="edit-bar">
-        <input
-          id="editNilaiInput"
-          type="text"
-          placeholder="Edit nilai (koma/spasi), misal: 100, 98, 95"
-        />
-        <button id="btnTerapkanEdit" class="btn-apply" type="button">Terapkan</button>
+      <div class="gv-emblem">
+        <svg viewBox="0 0 200 120" aria-hidden="true">
+          <ellipse cx="100" cy="60" rx="86" ry="28" fill="none" stroke="#e2e8f0" stroke-width="1.6" transform="rotate(-14 100 60)" />
+          <ellipse cx="100" cy="60" rx="82" ry="25" fill="none" stroke="#cbd5e1" stroke-width="1.4" transform="rotate(12 100 60)" />
+        </svg>
+        <div class="gv-text">GV</div>
       </div>
 
-      <div class="actions">
-        <button id="btnKirimSheet" class="btn-send" type="button">Kirim ke Spreadsheet</button>
-        <button id="btnBatal" class="btn-cancel" type="button">Batal</button>
+      <div class="wave-card">
+        <canvas id="waveCanvas" width="380" height="76"></canvas>
+        <div id="liveTranscript" class="live-text">Ucapkan: "Kelas 1 seratus sembilan delapan sembilan lima"</div>
+      </div>
+
+      <div class="mic-area">
+        <button id="btnMic" class="mic-btn" type="button" aria-label="Mulai Bicara">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/>
+          </svg>
+        </button>
+        <div id="micCaption" class="mic-caption">Ketuk Mic untuk Mulai Bicara</div>
+      </div>
+
+      <div class="mini-controls">
+        <label for="chkSuaraBalik">
+          <input id="chkSuaraBalik" type="checkbox" checked />
+          <span>Suara balik</span>
+        </label>
+        <button id="btnBukaPreviewManual" class="btn-ghost" type="button">Buka Preview</button>
       </div>
     </div>
+  </section>
 
-    <div id="status" class="status">
-      Siap. Tekan <b>Mulai Bicara</b> lalu ucapkan contoh: <i>"Kelas 1 seratus sembilan delapan sembilan lima"</i>.
+  <!-- ================= HALAMAN 2: PREVIEW & EDIT ================= -->
+  <section id="page2" class="screen">
+    <div class="preview-page">
+      <div class="card">
+        <div class="page-head">
+          <h2 class="page-title">Preview &amp; Edit Nilai</h2>
+          <button id="btnKembaliHal1" class="btn-back" type="button">← Rekam Ulang</button>
+        </div>
+
+        <div class="box">
+          <div class="box-label">Hasil Suara Terbaca</div>
+          <div id="transcript" class="transcript-out">Belum ada suara...</div>
+        </div>
+
+        <div class="box">
+          <div class="kelas-row">
+            <span class="kelas-label">Nilai Terdeteksi (80–100)</span>
+            <select id="selKelas" class="kelas-sel" aria-label="Pilih Kelas">
+              <option value="1">KELAS 1</option>
+              <option value="2">KELAS 2</option>
+              <option value="3">KELAS 3</option>
+              <option value="4">KELAS 4</option>
+              <option value="5">KELAS 5</option>
+              <option value="6">KELAS 6</option>
+              <option value="7">KELAS 7</option>
+              <option value="8">KELAS 8</option>
+              <option value="9">KELAS 9</option>
+              <option value="10">KELAS 10</option>
+            </select>
+          </div>
+
+          <div id="chips" class="chips"></div>
+
+          <div class="edit-bar">
+            <input
+              id="editNilaiInput"
+              type="text"
+              placeholder="Edit nilai (koma/spasi), misal: 100, 98, 95"
+            />
+            <button id="btnTerapkanEdit" class="btn-apply" type="button">Terapkan</button>
+          </div>
+
+          <div class="actions">
+            <button id="btnKirimSheet" class="btn-send" type="button">Kirim ke Spreadsheet</button>
+            <button id="btnBatal" class="btn-again" type="button">Batal</button>
+          </div>
+        </div>
+
+        <div id="status" class="status">
+          Periksa nilai di atas. Edit jika ada yang keliru, lalu klik <b>Kirim ke Spreadsheet</b>.
+        </div>
+      </div>
     </div>
-  </div>
+  </section>
 
   <script>
     const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxEbTSOx9YhUAl9Oy5ixtfJssKnpef6LhEDu-_vhgKbUNcbLYGAbLjshhVJgRZjxgMI/exec';
     const NILAI_MIN = 80;
     const NILAI_MAX = 100;
 
+    const page1 = document.getElementById('page1');
+    const page2 = document.getElementById('page2');
     const btnMic = document.getElementById('btnMic');
-    const btnText = document.getElementById('btnText');
-    const micIcon = document.getElementById('micIcon');
+    const micCaption = document.getElementById('micCaption');
+    const liveTranscript = document.getElementById('liveTranscript');
     const chkSuaraBalik = document.getElementById('chkSuaraBalik');
+    const btnBukaPreviewManual = document.getElementById('btnBukaPreviewManual');
+    const btnKembaliHal1 = document.getElementById('btnKembaliHal1');
+
     const transcriptEl = document.getElementById('transcript');
-    const previewBox = document.getElementById('previewBox');
     const selKelas = document.getElementById('selKelas');
     const chipsEl = document.getElementById('chips');
     const editNilaiInput = document.getElementById('editNilaiInput');
@@ -375,6 +589,9 @@
     const btnKirimSheet = document.getElementById('btnKirimSheet');
     const btnBatal = document.getElementById('btnBatal');
     const statusEl = document.getElementById('status');
+
+    const canvas = document.getElementById('waveCanvas');
+    const ctx = canvas.getContext('2d');
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -392,17 +609,66 @@
     let isListening = false;
     let isSending = false;
     let draftNilai = [];
+    let wavePhase = 0;
+
+    function bukaHalaman(nomor) {
+      if (nomor === 2) {
+        page1.classList.remove('active');
+        page2.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        page2.classList.remove('active');
+        page1.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function gambarGelombang() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const bars = 56;
+      const gap = w / bars;
+      const midY = h / 2;
+
+      for (let i = 0; i < bars; i++) {
+        const norm = (i / (bars - 1)) * 2 - 1;
+        const envelope = Math.exp(-norm * norm * 2.4);
+        const amp = isListening
+          ? (0.28 + 0.72 * Math.abs(Math.sin(wavePhase + i * 0.42))) * envelope
+          : (0.14 + 0.42 * Math.abs(Math.sin(i * 0.35 + 0.6))) * envelope;
+
+        const barH = Math.max(5, amp * (h - 14));
+        const x = i * gap + gap * 0.25;
+        const barW = Math.max(2.5, gap * 0.5);
+
+        const grad = ctx.createLinearGradient(0, midY - barH / 2, 0, midY + barH / 2);
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(0.5, isListening ? '#34d399' : '#0ea5e9');
+        grad.addColorStop(1, '#1d4ed8');
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.roundRect(x, midY - barH / 2, barW, barH, 3);
+        ctx.fill();
+      }
+
+      if (isListening) {
+        wavePhase += 0.22;
+      }
+      requestAnimationFrame(gambarGelombang);
+    }
+    gambarGelombang();
 
     function setTombol(mendengarkan) {
       isListening = mendengarkan;
       if (mendengarkan) {
         btnMic.classList.add('listening');
-        micIcon.textContent = '⏹️';
-        btnText.textContent = 'Mendengarkan... (Ketuk untuk Stop)';
+        micCaption.textContent = 'Mendengarkan... Ketuk untuk Stop';
       } else {
         btnMic.classList.remove('listening');
-        micIcon.textContent = '🎙️';
-        btnText.textContent = 'Mulai Bicara';
+        micCaption.textContent = 'Ketuk Mic untuk Mulai Bicara';
       }
     }
 
@@ -470,7 +736,7 @@
       const bersih = String(teks || '').toLowerCase().trim();
       const matchKelas = bersih.match(/\bkelas\s+(\d+|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh)\b/);
       if (!matchKelas) {
-        return { error: 'Sebutkan "Kelas [1-10]" terlebih dahulu. Contoh: "Kelas 1 sembilan delapan sembilan lima".' };
+        return { error: 'Sebutkan "Kelas [1-10]" terlebih dahulu. Contoh: "Kelas 1 seratus sembilan delapan sembilan lima".' };
       }
 
       const rawK = matchKelas[1];
@@ -570,7 +836,6 @@
         chipsEl.appendChild(span);
       }
 
-      previewBox.classList.add('active');
       btnKirimSheet.disabled = draftNilai.length === 0;
     }
 
@@ -582,6 +847,14 @@
         .filter(Boolean);
       return normalisasiNilai(potongan);
     }
+
+    btnBukaPreviewManual.addEventListener('click', () => {
+      bukaHalaman(2);
+    });
+
+    btnKembaliHal1.addEventListener('click', () => {
+      bukaHalaman(1);
+    });
 
     btnTerapkanEdit.addEventListener('click', () => {
       const nilaiBaru = parseInputManual(editNilaiInput.value);
@@ -599,8 +872,8 @@
       draftNilai = [];
       chipsEl.innerHTML = '';
       editNilaiInput.value = '';
-      previewBox.classList.remove('active');
-      setStatus('Draft dibatalkan. Tekan <b>Mulai Bicara</b> untuk merekam ulang.');
+      setStatus('Draft dibatalkan. Kembali ke halaman rekam untuk merekam ulang.');
+      bukaHalaman(1);
     });
 
     btnKirimSheet.addEventListener('click', async () => {
@@ -615,7 +888,6 @@
 
       isSending = true;
       btnKirimSheet.disabled = true;
-      btnMic.disabled = true;
       setStatus(`Mengirim <b>${nilaiFinal.length}</b> nilai ke <b>KELAS ${kelasFinal}</b>...`);
 
       try {
@@ -632,7 +904,6 @@
       } finally {
         isSending = false;
         btnKirimSheet.disabled = false;
-        btnMic.disabled = false;
       }
     });
 
@@ -644,32 +915,31 @@
 
       rec.onstart = () => {
         setTombol(true);
-        setStatus('Mendengarkan... Ucapkan kelas dan nilai (rentang 80–100).');
+        liveTranscript.textContent = 'Mendengarkan suara...';
       };
 
       rec.onresult = (e) => {
         const hasil = e.results[0][0].transcript;
+        liveTranscript.textContent = hasil;
         transcriptEl.textContent = hasil;
 
         const parsed = parseUcapan(hasil);
         if (parsed.error) {
-          previewBox.classList.remove('active');
+          renderPreview(1, []);
           setStatus(parsed.error, 'err');
+          bukaHalaman(2);
           return;
         }
 
         renderPreview(parsed.kelas, parsed.nilai);
         setStatus(`Preview siap untuk <b>KELAS ${parsed.kelas}</b>. Edit jika perlu, lalu klik <b>Kirim ke Spreadsheet</b>.`);
         ucapkanHasil(`Kelas ${parsed.kelas}, nilai ${parsed.nilai.join(', ')}`);
+        bukaHalaman(2);
       };
 
       rec.onerror = (e) => {
         setTombol(false);
-        if (e.error === 'no-speech') {
-          setStatus('Tidak ada suara terdeteksi. Ketuk <b>Mulai Bicara</b> lalu langsung ucapkan.');
-        } else {
-          setStatus('Error mikrofon: ' + e.error, 'err');
-        }
+        liveTranscript.textContent = 'Error mikrofon: ' + e.error;
       };
 
       rec.onend = () => {
@@ -691,18 +961,18 @@
             setTimeout(() => {
               try { rec.start(); } catch (e2) {
                 setTombol(false);
-                setStatus('Gagal memulai ulang mic: ' + e2.message, 'err');
+                liveTranscript.textContent = 'Gagal memulai ulang mic: ' + e2.message;
               }
             }, 250);
           } else {
             setTombol(false);
-            setStatus('Gagal memulai mic: ' + err.message, 'err');
+            liveTranscript.textContent = 'Gagal memulai mic: ' + err.message;
           }
         }
       });
     } else {
       btnMic.disabled = true;
-      setStatus('Browser tidak mendukung SpeechRecognition. Gunakan Google Chrome.', 'err');
+      liveTranscript.textContent = 'Browser tidak mendukung SpeechRecognition. Gunakan Google Chrome.';
     }
   </script>
 </body>
