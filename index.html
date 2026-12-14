@@ -53,7 +53,7 @@
       z-index: 0;
     }
 
-    /* ================= JUDUL ATAS + PAPAN + INPUT (GESER BAWAH ~3CM) ================= */
+    /* ================= JUDUL ATAS + PAPAN + INPUT ================= */
     .top-board-group {
       position: relative;
       z-index: 1;
@@ -254,7 +254,7 @@
       cursor: not-allowed;
     }
 
-    /* ================= TOMBOL MIC + PANDUAN DI BAWAH (GAP RAPAT) ================= */
+    /* ================= TOMBOL MIC + PANDUAN DI BAWAH ================= */
     .mic-footer {
       position: relative;
       z-index: 1;
@@ -436,7 +436,7 @@
         </label>
       </div>
       <div id="statusLine" class="status-line">
-        Ketuk mic lalu ucapkan: "Kelas 1 seratus sembilan delapan sembilan lima"
+        Pilih kelas di atas, ketuk mic, lalu ucapkan nilai: "seratus sembilan delapan sembilan lima"
       </div>
     </footer>
   </main>
@@ -457,11 +457,6 @@
     const chkSuaraBalik = document.getElementById('chkSuaraBalik');
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    const mapKelas = {
-      'satu': 1, 'dua': 2, 'tiga': 3, 'empat': 4, 'lima': 5,
-      'enam': 6, 'tujuh': 7, 'delapan': 8, 'sembilan': 9, 'sepuluh': 10
-    };
 
     const mapSatuan = {
       'nol': 0, 'kosong': 0, 'satu': 1, 'dua': 2, 'tiga': 3, 'empat': 4,
@@ -546,18 +541,14 @@
     }
 
     function parseUcapan(teks) {
-      const bersih = String(teks || '').toLowerCase().trim();
-      const matchKelas = bersih.match(/\bkelas\s+(\d+|satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh)\b/);
-      if (!matchKelas) {
-        return { error: 'Sebutkan "Kelas [1-10]" dulu. Contoh: "Kelas 1 seratus sembilan delapan sembilan lima".' };
-      }
+      const kelas = Number(selKelas.value) || 1;
+      const bersih = String(teks || '')
+        .toLowerCase()
+        .replace(/\bkelas\b/g, ' ')
+        .replace(/[,.;]+/g, ' ')
+        .trim();
 
-      const rawK = matchKelas[1];
-      const kelas = /^\d+$/.test(rawK) ? parseInt(rawK, 10) : mapKelas[rawK];
-
-      const sisa = bersih.slice(matchKelas.index + matchKelas[0].length);
-      const tokens = sisa.replace(/[,.;]+/g, ' ').trim().split(/\s+/).filter(Boolean);
-
+      const tokens = bersih.split(/\s+/).filter(Boolean);
       const mentah = [];
       let i = 0;
 
@@ -631,7 +622,7 @@
 
       const nilai = normalisasiNilai(mentah);
       if (nilai.length === 0) {
-        return { error: `Kelas ${kelas} terbaca, tapi tidak ada nilai (80–100) yang valid.` };
+        return { error: `Tidak ada nilai (80–100) yang valid terdeteksi untuk KELAS ${kelas}.` };
       }
       return { kelas, nilai };
     }
@@ -730,7 +721,7 @@
       slots = Array(MAX_SLOTS).fill('');
       editingSlot = null;
       renderGrid();
-      setStatus('Papan dikosongkan. Silakan rekam ulang.');
+      setStatus(`Papan KELAS ${selKelas.value} dikosongkan. Ketuk mic lalu ucapkan nilai.`);
     });
 
     btnInputSheet.addEventListener('click', async () => {
@@ -774,7 +765,7 @@
 
       rec.onstart = () => {
         setMicUI(true);
-        setStatus('Silakan bicara... Sebutkan kelas dan nilai (80–100).');
+        setStatus(`Mendengarkan untuk <b>KELAS ${selKelas.value}</b>... Ucapkan nilai (80–100).`);
       };
 
       rec.onresult = (e) => {
@@ -794,7 +785,7 @@
       rec.onerror = (e) => {
         setMicUI(false);
         if (e.error === 'no-speech') {
-          setStatus('Tidak ada suara terdeteksi. Ketuk mic lalu langsung ucapkan.');
+          setStatus('Tidak ada suara terdeteksi. Ketuk mic lalu langsung ucapkan nilai.');
         } else {
           setStatus('Error mikrofon: ' + e.error, 'err');
         }
