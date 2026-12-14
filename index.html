@@ -24,12 +24,12 @@
       position: relative;
       width: 100%;
       min-height: 100dvh;
-      padding: 12px 12px 16px;
+      padding: 8px 12px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      gap: 14px;
+      justify-content: flex-start;
+      gap: 10px;
       background:
         radial-gradient(circle at 50% 42%, rgba(30, 108, 76, 0.42), rgba(7, 29, 20, 0.96) 76%),
         repeating-linear-gradient(
@@ -53,22 +53,23 @@
       z-index: 0;
     }
 
-    /* ================= JUDUL ATAS + PAPAN + INPUT ================= */
+    /* ================= JUDUL ATAS + PAPAN + INPUT (GESER BAWAH ~3CM) ================= */
     .top-board-group {
       position: relative;
       z-index: 1;
       width: 100%;
       max-width: 460px;
+      margin-top: 3cm;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .app-brand-header {
-      margin: 2px 0 0;
+      margin: 0;
       font-size: clamp(28px, 7.8vw, 36px);
-      line-height: 1.08;
+      line-height: 1.06;
       font-weight: 900;
       font-style: italic;
       letter-spacing: 1.2px;
@@ -79,7 +80,7 @@
 
     .board-wrapper {
       width: 100%;
-      padding: 9px 9px 9px;
+      padding: 8px 8px 8px;
       border-radius: 6px;
       background:
         radial-gradient(circle at 30% 25%, rgba(74, 124, 89, 0.35), rgba(22, 48, 34, 0.94) 78%),
@@ -95,7 +96,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 7px;
+      margin-bottom: 6px;
       padding: 0 3px;
     }
 
@@ -111,7 +112,7 @@
     }
 
     .kelas-select {
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 6px;
       border: 1px solid rgba(255, 255, 255, 0.35);
       background: rgba(11, 34, 24, 0.92);
@@ -126,7 +127,7 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
       grid-template-rows: repeat(10, auto);
       grid-auto-flow: column;
-      gap: 2.5px 5px;
+      gap: 2px 4px;
       width: 100%;
     }
 
@@ -135,7 +136,7 @@
       align-items: center;
       gap: 3px;
       min-width: 0;
-      padding: 2px 4px;
+      padding: 1.5px 4px;
       border-radius: 5px;
       background: rgba(9, 24, 17, 0.38);
       border: 1px solid transparent;
@@ -154,11 +155,11 @@
     }
 
     .slot-no {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       font-style: italic;
       color: #e2e8f0;
-      min-width: 20px;
+      min-width: 19px;
       text-align: right;
       user-select: none;
       flex-shrink: 0;
@@ -189,7 +190,7 @@
     }
 
     .board-subinfo {
-      margin-top: 6px;
+      margin-top: 5px;
       padding: 0 3px;
       display: flex;
       align-items: center;
@@ -212,14 +213,14 @@
 
     .btn-glossy-input {
       position: relative;
-      width: 184px;
-      height: 40px;
-      margin-top: 2px;
+      width: 180px;
+      height: 38px;
+      margin-top: 1px;
       border-radius: 999px;
       border: 2px solid #14532d;
       background: linear-gradient(180deg, #4ade80 0%, #22c55e 48%, #15803d 100%);
       color: #ffffff;
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 900;
       font-style: italic;
       letter-spacing: 1.4px;
@@ -253,22 +254,22 @@
       cursor: not-allowed;
     }
 
-    /* ================= TOMBOL MIC + PANDUAN DI BAWAH ================= */
+    /* ================= TOMBOL MIC + PANDUAN DI BAWAH (GAP RAPAT) ================= */
     .mic-footer {
       position: relative;
       z-index: 1;
       width: 100%;
       max-width: 460px;
+      margin-top: 2px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 7px;
-      margin-top: 4px;
+      gap: 4px;
     }
 
     .mic-pink-btn {
-      width: 82px;
-      height: 82px;
+      width: 74px;
+      height: 74px;
       border-radius: 50%;
       border: none;
       background: #f45b7a;
@@ -299,8 +300,8 @@
     }
 
     .mic-pink-btn svg {
-      width: 37px;
-      height: 37px;
+      width: 34px;
+      height: 34px;
       fill: currentColor;
     }
 
@@ -312,7 +313,7 @@
       font-weight: 700;
       color: #e2e8f0;
       background: rgba(7, 25, 18, 0.78);
-      padding: 3px 10px;
+      padding: 2px 10px;
       border-radius: 999px;
     }
 
@@ -324,11 +325,11 @@
     }
 
     .status-line {
-      min-height: 18px;
-      padding: 4px 10px;
+      min-height: 16px;
+      padding: 3px 9px;
       border-radius: 8px;
       background: rgba(7, 25, 18, 0.82);
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       color: #e2e8f0;
       text-align: center;
